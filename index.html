@@ -3,93 +3,120 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>灯火の迷宮</title>
+<title>鋼翼のアークライト</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#14121a;color:#eee;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;color:#e8eef8;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none}
+body{background-color:#070b16;background-image:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff5,transparent),radial-gradient(1px 1px at 85% 15%,#fff7,transparent);background-size:220px 220px}
 #app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
-button{font:inherit;color:#fff;background:#3a3350;border:1px solid #5c5280;border-radius:10px;padding:10px 14px;cursor:pointer}
+button{font:inherit;color:#fff;background:#16243e;border:1px solid #33507e;border-radius:8px;padding:10px 14px;cursor:pointer}
 button:disabled{opacity:.4}
-button.primary{background:#b5651d;border-color:#e08a3a}
-.top{display:flex;gap:12px;align-items:center;padding:8px 10px;background:#1f1b29;font-size:14px;border-bottom:1px solid #2e2840}
+button.primary{background:#0f6a8a;border-color:#3cc8f0}
+.top{display:flex;gap:12px;align-items:center;padding:8px 10px;background:#0d1628e8;font-size:14px;border-bottom:1px solid #22385c}
 .top .sp{flex:1}
-.top .rel{font-size:18px;cursor:pointer}
+.top .rel{font-size:17px;cursor:pointer}
 .top button{padding:4px 10px;font-size:13px}
 .screen{flex:1;display:flex;flex-direction:column;padding:12px;gap:12px}
-h1{margin:30px 0 4px;text-align:center;font-size:34px;letter-spacing:4px;color:#ffcf7a;text-shadow:0 0 18px #b5651d}
+h1{margin:18px 0 0;text-align:center;font-size:32px;letter-spacing:3px;color:#7fe6ff;text-shadow:0 0 18px #1aa6d8;font-style:italic}
+h1 small{display:block;font-size:14px;letter-spacing:8px;color:#9fb6d8;font-style:normal}
 h2{margin:6px 0;text-align:center;font-size:20px}
-.sub{text-align:center;color:#aaa;font-size:13px}
-.howto{background:#1f1b29;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;color:#ccc}
+.sub{text-align:center;color:#9fb0c8;font-size:13px}
+.howto{background:#0d1628;border:1px solid #22385c;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:#c8d4e6}
 .center{display:flex;flex-direction:column;align-items:center;gap:10px}
+.hero svg{width:190px;height:209px;filter:drop-shadow(0 0 12px #2fd4c8aa)}
 /* map */
-.mapwrap{height:calc(100vh - 110px);height:calc(100dvh - 110px);overflow-y:auto;background:radial-gradient(#221d30,#14121a);border-radius:12px}
+.mapwrap{height:calc(100vh - 110px);height:calc(100dvh - 110px);overflow-y:auto;background:#0a1222cc;border:1px solid #1b2c4a;border-radius:10px}
 .mapwrap svg{width:100%;display:block}
-.node{cursor:default}
 .node.av{cursor:pointer}
-.node.av circle{stroke:#ffcf7a;stroke-width:3;animation:pulse 1s infinite alternate}
+.node.av circle{stroke:#7fe6ff;stroke-width:3;animation:pulse 1s infinite alternate}
 @keyframes pulse{from{r:17}to{r:21}}
-.legend{font-size:12px;color:#aaa;text-align:center}
+.legend{font-size:12px;color:#9fb0c8;text-align:center}
 /* combat */
 .combat{flex:1;display:flex;flex-direction:column}
-.enemies{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:14px 6px 6px;flex:1;flex-wrap:wrap}
+.enemies{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:12px 6px 6px;flex:1;flex-wrap:wrap}
 .ent{position:relative;text-align:center}
-.enemy{width:31%;max-width:150px;padding:6px 4px;border-radius:12px;border:2px solid transparent;transition:opacity .4s}
+.enemy{width:31%;max-width:150px;padding:6px 4px;border-radius:10px;border:2px solid transparent;transition:opacity .4s}
 .enemy.dead{opacity:0;pointer-events:none}
-.enemy.targetable{border-color:#ffcf7a;background:#ffcf7a14;cursor:pointer}
-.art{font-size:52px;line-height:1.1}
-.boss .art{font-size:72px}
-.nm{font-size:12px;color:#ccc;margin:2px 0}
+.enemy.targetable{border-color:#ff6a6a;background:#ff6a6a14;cursor:pointer}
+.enemy.targetable .art::after{content:'⌖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#ff6a6a;animation:pulse2 .6s infinite alternate}
+@keyframes pulse2{from{opacity:.4}to{opacity:1}}
+.art{position:relative;display:flex;justify-content:center}
+.art svg{width:82px;height:90px;filter:drop-shadow(0 0 6px #ff4a5a66)}
+.boss .art svg{width:130px;height:143px}
+.nm{font-size:12px;color:#c8d4e6;margin:2px 0}
 .intent{min-height:24px;font-size:15px;font-weight:bold}
 .intent .atk{color:#ff7b6b}
-.hpbar{position:relative;height:16px;background:#3a1e22;border-radius:8px;overflow:hidden;margin:3px auto;width:100%}
+.hpbar{position:relative;height:16px;background:#2a1820;border-radius:4px;overflow:hidden;margin:3px auto;width:100%;border:1px solid #0008}
 .hpbar>div{height:100%;background:linear-gradient(#e0484f,#a52a32);transition:width .3s}
-.hpbar.blk{box-shadow:0 0 0 2px #5aa0ff}
-.hpbar span{position:absolute;inset:0;font-size:11px;line-height:16px;text-shadow:0 0 3px #000}
+.hpbar.me>div{background:linear-gradient(#3fe0b0,#13906e)}
+.hpbar.blk{box-shadow:0 0 0 2px #5ab8ff}
+.hpbar span{position:absolute;inset:0;font-size:11px;line-height:15px;text-shadow:0 0 3px #000}
 .sts{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:18px}
-.st{font-size:11px;background:#2b2638;border-radius:6px;padding:1px 5px}
-.player{display:flex;align-items:center;gap:10px;padding:6px 12px}
+.st{font-size:11px;background:#16243e;border-radius:4px;padding:1px 5px}
+.player{display:flex;align-items:center;gap:8px;padding:6px 12px}
 .player .pinfo{flex:1}
-.player .art{font-size:44px}
-.energy{width:52px;height:52px;border-radius:50%;background:radial-gradient(#ffd36b,#b5651d);color:#2a1600;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #b5651d;flex-shrink:0}
-.hint{text-align:center;font-size:13px;color:#ffcf7a;min-height:18px}
+.player .art svg{width:58px;height:64px;filter:drop-shadow(0 0 6px #2fd4c8aa)}
+.energy{width:52px;height:52px;border-radius:50%;background:radial-gradient(#bff4ff,#1aa6d8 60%,#0b4f6e);color:#002233;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #1aa6d8;flex-shrink:0}
+.hint{text-align:center;font-size:13px;color:#7fe6ff;min-height:18px}
 .hand{display:flex;justify-content:center;padding:10px 8px 6px;min-height:150px;align-items:flex-end}
 .cbar{display:flex;gap:8px;padding:8px 10px 14px}
-.cbar .end{margin-left:auto;background:#b5651d;border-color:#e08a3a;font-weight:bold}
+.cbar .end{margin-left:auto;background:#0f6a8a;border-color:#3cc8f0;font-weight:bold}
 /* card */
-.card{position:relative;width:86px;height:128px;flex-shrink:0;border-radius:10px;padding:18px 5px 5px;background:#2b2638;border:2px solid #6b6290;font-size:10.5px;line-height:1.35;transition:transform .15s;cursor:pointer;box-shadow:0 3px 8px #0008}
-.card.t-atk{background:linear-gradient(#4a2328,#2b1a1e);border-color:#c0505a}
-.card.t-skl{background:linear-gradient(#1f3350,#18202e);border-color:#4f86c6}
-.card.t-pow{background:linear-gradient(#3c2c55,#211a30);border-color:#a070e0}
-.card.r2{box-shadow:0 0 0 2px #e0b84a,0 3px 8px #0008}
-.card .cost{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#ffd36b,#b5651d);color:#2a1600;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #000}
-.card .cn{font-weight:bold;font-size:12px;text-align:center}
+.card{position:relative;width:86px;height:128px;flex-shrink:0;border-radius:8px;padding:18px 5px 5px;background:#16243e;border:2px solid #4a6a9a;font-size:10.5px;line-height:1.35;transition:transform .15s;cursor:pointer;box-shadow:0 3px 8px #0009}
+.card.t-atk{background:linear-gradient(#4a1f28,#22121a);border-color:#d05060}
+.card.t-skl{background:linear-gradient(#123a5a,#0c1a2c);border-color:#3c9ee0}
+.card.t-pow{background:linear-gradient(#3a2a5c,#1a1430);border-color:#a07ae8}
+.card.r2{box-shadow:0 0 0 2px #e8c04a,0 3px 8px #0009}
+.card .sp{position:absolute;top:2px;right:4px;font-size:9px;color:#ffd84a;font-weight:bold}
+.card .cost{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#bff4ff,#1aa6d8);color:#002233;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #000}
+.card .cn{font-weight:bold;font-size:11.5px;text-align:center;line-height:1.2}
 .card .cn.up{color:#8fff8f}
-.card .ct{font-size:9px;color:#aaa;text-align:center;margin-bottom:3px}
+.card .ct{font-size:9px;color:#9fb0c8;text-align:center;margin:2px 0 3px}
 .card .cd{text-align:center}
 .card b.up{color:#8fff8f}.card b.dn{color:#ff8f8f}
 .card.dim{filter:grayscale(.7) brightness(.6)}
-.card.sel{transform:translateY(-18px) scale(1.05);border-color:#ffcf7a;z-index:5}
-.hand .card:hover{z-index:4}
+.card.sel{transform:translateY(-18px) scale(1.05);border-color:#7fe6ff;z-index:5}
 .grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:8px}
-.price{text-align:center;font-size:13px;margin-top:4px;color:#ffcf7a}
+.price{text-align:center;font-size:13px;margin-top:4px;color:#7fe6ff}
 .item{display:flex;flex-direction:column;align-items:center}
 .item.sold{opacity:.25;pointer-events:none}
 .rewards{display:flex;flex-direction:column;gap:8px}
 .rewards button{text-align:left}
-.relbox{display:flex;gap:10px;align-items:center;background:#1f1b29;border-radius:10px;padding:10px}
-.relbox .ic{font-size:30px}
+.relbox{display:flex;gap:10px;align-items:center;background:#0d1628;border:1px solid #22385c;border-radius:8px;padding:10px}
+.relbox .ic{font-size:28px}
 .relbox .t{font-size:13px}
 /* modal */
 .modal{position:fixed;inset:0;background:#000c;z-index:50;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
 .modal .inner{max-width:600px;width:100%}
 .float{position:fixed;z-index:60;font-weight:900;font-size:22px;pointer-events:none;animation:fl .9s ease-out forwards;text-shadow:0 0 4px #000,0 0 2px #000}
-.float.dmg{color:#ff5050}.float.blk{color:#7fb6ff}.float.heal{color:#7fff9a}.float.info{color:#ffcf7a;font-size:15px}
+.float.dmg{color:#ff5050}.float.blk{color:#7fc6ff}.float.heal{color:#7fff9a}.float.info{color:#7fe6ff;font-size:15px}
 @keyframes fl{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-50px);opacity:0}}
 .shake{animation:sh .3s}
 @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:10px;z-index:70;font-size:14px;animation:fl2 1.2s forwards;pointer-events:none}
+.toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:8px;z-index:70;font-size:14px;animation:fl2 1.2s forwards;pointer-events:none}
 @keyframes fl2{0%,70%{opacity:1}100%{opacity:0}}
-.evtext{background:#1f1b29;border-radius:12px;padding:16px;line-height:1.8;font-size:15px}
+.evtext{background:#0d1628;border:1px solid #22385c;border-radius:10px;padding:16px;line-height:1.8;font-size:15px}
+/* cut-in */
+.cutin{position:fixed;inset:0;z-index:80;overflow:hidden;cursor:pointer}
+.cutin .cbg{position:absolute;inset:0;background:#000a;animation:fin .15s}
+.cutin .cband{position:absolute;left:-10%;right:-10%;top:24%;height:46%;transform:skewY(-9deg);background:linear-gradient(100deg,#04303f,#0a6a86 45%,#bff4ff 50%,#0a6a86 55%,#04303f);border-top:4px solid #bff4ff;border-bottom:4px solid #bff4ff;animation:slin .22s ease-out;overflow:hidden;box-shadow:0 0 40px #1aa6d8}
+.cutin.foe .cband{background:linear-gradient(100deg,#2a0510,#8a1428 45%,#ffb0b8 50%,#8a1428 55%,#2a0510);border-color:#ffb0b8;box-shadow:0 0 40px #d81a3a}
+.cutin .speed{position:absolute;inset:-20%;background:repeating-linear-gradient(0deg,transparent 0 14px,#ffffff22 14px 16px);animation:spd .25s linear infinite}
+.cutin .portrait{position:absolute;right:9%;top:2%;height:100%;width:min(52%,300px);transform:skewY(9deg);animation:pin .3s ease-out}
+.cutin .portrait svg{width:100%;height:100%}
+.cutin .ctext{position:absolute;left:12%;top:16%;transform:skewY(9deg);width:44%;z-index:2;animation:tin .35s ease-out}
+.cutin .cline{font-size:clamp(14px,3.8vw,20px);font-weight:bold;text-shadow:0 0 6px #000,0 0 2px #000;line-height:1.4}
+.cutin .cname{margin-top:10px;font-size:clamp(22px,7vw,40px);line-height:1.1;font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:1px #000;text-shadow:0 0 12px #7fe6ff,3px 3px 0 #000}
+.cutin.foe .cname{text-shadow:0 0 12px #ff5a6a,3px 3px 0 #000}
+.cutin .flash{position:absolute;inset:0;background:#fff;animation:flash .3s forwards;pointer-events:none}
+.cutin.out{animation:fout .22s forwards}
+@keyframes fin{from{opacity:0}}
+@keyframes slin{from{transform:skewY(-9deg) translateX(-100%)}}
+@keyframes pin{from{transform:skewY(9deg) translateX(60%);opacity:0}}
+@keyframes tin{from{transform:skewY(9deg) translateX(-40%);opacity:0}}
+@keyframes spd{from{transform:translateY(0)}to{transform:translateY(16px)}}
+@keyframes flash{from{opacity:.8}to{opacity:0}}
+@keyframes fout{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -105,15 +132,92 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let uidc = 0;
 const mk = (id, u = false) => ({ id, u, uid: ++uidc });
 
-let G = null;      // run state
-let C = null;      // combat state
-let busy = false;  // enemy turn running
-let sel = null;    // selected card uid (waiting for target)
-let fxQ = [];      // queued visual effects
+let G = null, C = null, busy = false, sel = null, fxQ = [];
+
+// ===== sound & voice =====
+let muted = false;
+try { muted = localStorage.getItem('arc_mute') === '1'; } catch (e) { }
+function toggleMute() { muted = !muted; try { localStorage.setItem('arc_mute', muted ? '1' : '0'); } catch (e) { } if (muted && window.speechSynthesis) speechSynthesis.cancel(); render(); }
+let AC = null;
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+function sfx(k) {
+  if (muted) return; const a = ac(); if (!a) return;
+  try {
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination);
+    const S = { beam: ['sawtooth', 1500, 180, .09, .22], hit: ['square', 140, 40, .12, .16], blk: ['triangle', 520, 900, .1, .12], cut: ['sawtooth', 160, 2200, .08, .45], boom: ['square', 90, 30, .16, .4] }[k];
+    o.type = S[0]; o.frequency.setValueAtTime(S[1], t); o.frequency.exponentialRampToValueAtTime(S[2], t + S[4]);
+    g.gain.setValueAtTime(S[3], t); g.gain.exponentialRampToValueAtTime(.001, t + S[4]); o.start(t); o.stop(t + S[4] + .02);
+  } catch (e) { }
+}
+function speak(text, v = {}) {
+  if (muted || !window.speechSynthesis) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[「」]/g, '').replace(/…/g, '、'));
+    u.lang = 'ja-JP';
+    const vs = speechSynthesis.getVoices().filter(x => x.lang && x.lang.startsWith('ja'));
+    if (vs.length) u.voice = vs[(v.voiceIdx || 0) % vs.length];
+    u.pitch = v.pitch ?? 1; u.rate = v.rate ?? 1.15; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { } }
+
+// ===== art (original designs) =====
+function mechSVG(m) {
+  const { c1, c2, eye, head = 'visor', wing, wep, drone, ant } = m;
+  if (drone) return `<svg viewBox="0 0 100 110"><path d="M40 78 L34 96 M60 78 L66 96" stroke="${c2}" stroke-width="3"/><ellipse cx="50" cy="62" rx="32" ry="17" fill="${c1}" stroke="#0008" stroke-width="2"/><rect x="8" y="58" width="16" height="5" rx="2" fill="${c2}"/><rect x="76" y="58" width="16" height="5" rx="2" fill="${c2}"/><ellipse cx="50" cy="56" rx="18" ry="11" fill="${c2}"/><circle cx="50" cy="58" r="6" fill="${eye}"/></svg>`;
+  const H = {
+    visor: `<rect x="41" y="23" width="18" height="5" rx="2" fill="${eye}"/>`,
+    cluster: `<circle cx="44" cy="26" r="2.6" fill="${eye}"/><circle cx="50" cy="23" r="2.6" fill="${eye}"/><circle cx="56" cy="26" r="2.6" fill="${eye}"/>`,
+    slit: `<rect x="43" y="21" width="3" height="9" fill="${eye}"/><rect x="54" y="21" width="3" height="9" fill="${eye}"/>`,
+  }[head];
+  const W = {
+    rifle: `<rect x="74" y="58" width="7" height="34" rx="1" fill="#2a2f38" stroke="#0008"/><rect x="72" y="66" width="11" height="8" fill="${c2}"/>`,
+    cannon: `<g transform="rotate(-18 70 36)"><rect x="66" y="2" width="10" height="38" fill="#2a2f38" stroke="#0008"/><rect x="64" y="30" width="14" height="10" fill="${c2}"/></g>`,
+    blade: `<rect x="76" y="68" width="3.5" height="36" rx="2" fill="${eye}" opacity=".9"/><rect x="74" y="64" width="8" height="7" fill="#2a2f38"/>`,
+    shield: `<path d="M8 46 L26 42 L26 78 L17 86 L8 78Z" fill="${c2}" stroke="#0008" stroke-width="1.5"/>`,
+  };
+  return `<svg viewBox="0 0 100 110">
+  ${wing ? `<path d="M36 42 L2 14 L10 56Z M64 42 L98 14 L90 56Z" fill="${c2}" opacity=".9" stroke="#0006"/><path d="M36 46 L10 30 L16 54Z M64 46 L90 30 L84 54Z" fill="${eye}" opacity=".35"/>` : ''}
+  <path d="M38 72 L33 102 L46 102 L48 74Z M62 72 L67 102 L54 102 L52 74Z" fill="${c1}" stroke="#0007" stroke-width="1.5"/>
+  <rect x="30" y="100" width="17" height="7" rx="2" fill="${c2}"/><rect x="53" y="100" width="17" height="7" rx="2" fill="${c2}"/>
+  <path d="M32 38 L68 38 L63 72 L37 72Z" fill="${c1}" stroke="#0007" stroke-width="1.5"/>
+  <path d="M42 44 L58 44 L55 58 L45 58Z" fill="${c2}"/><rect x="47" y="61" width="6" height="8" fill="${eye}" opacity=".6"/>
+  <rect x="20" y="44" width="9" height="27" rx="3" fill="${c1}" stroke="#0007"/><rect x="71" y="44" width="9" height="27" rx="3" fill="${c1}" stroke="#0007"/>
+  <rect x="15" y="33" width="19" height="15" rx="4" fill="${c2}" stroke="#0007"/><rect x="66" y="33" width="19" height="15" rx="4" fill="${c2}" stroke="#0007"/>
+  <path d="M40 35 L40 22 Q50 12 60 22 L60 35Z" fill="${c1}" stroke="#0007" stroke-width="1.5"/>${H}
+  ${ant ? `<path d="M55 17 L68 4 L58 19Z" fill="${c2}"/>` : ''}
+  ${(wep || '').split(',').map(w => W[w] || '').join('')}
+  </svg>`;
+}
+function pilotSVG(p) {
+  const eyes = p.mask
+    ? `<path d="M58 84 Q100 70 142 84 L138 112 Q100 104 62 112Z" fill="#c9ced8" stroke="#0008" stroke-width="2"/><path d="M70 96 L92 93 L90 99 L72 101Z M130 96 L108 93 L110 99 L128 101Z" fill="${p.eye}"/>`
+    : `<path d="M66 99 L93 95 L91 106 L71 107Z M134 99 L107 95 L109 106 L129 107Z" fill="#fff"/>
+       <circle cx="84" cy="101" r="4.6" fill="${p.eye}"/><circle cx="116" cy="101" r="4.6" fill="${p.eye}"/>
+       <circle cx="85.5" cy="99.5" r="1.4" fill="#fff"/><circle cx="117.5" cy="99.5" r="1.4" fill="#fff"/>
+       <path d="M64 92 L95 88 M136 92 L105 88" stroke="#2a1a14" stroke-width="3.5" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 200 200">
+  <path d="M22 200 Q30 152 100 146 Q170 152 178 200Z" fill="${p.suit}"/>
+  <path d="M70 200 L84 150 L116 150 L130 200Z" fill="${p.suit2}"/>
+  <path d="M42 96 Q42 26 100 24 Q158 26 158 96 Q158 142 100 154 Q42 142 42 96Z" fill="${p.helm}" stroke="#0008" stroke-width="2"/>
+  <path d="M100 24 L100 60" stroke="${p.suit2}" stroke-width="7"/>
+  <path d="M58 80 Q100 66 142 80 L138 130 Q100 146 62 130Z" fill="${p.skin}"/>
+  <path d="M58 82 Q70 66 88 88 L94 74 L106 90 L114 73 L126 89 L142 80 Q124 62 100 64 Q74 64 58 82Z" fill="${p.hair}"/>
+  ${eyes}
+  <path d="M100 108 L97 118 L101 119" stroke="#0005" stroke-width="2" fill="none"/>
+  <path d="M90 128 Q100 ${p.mask ? 124 : 132} 110 128" stroke="#5a2a2a" stroke-width="2.5" fill="none"/>
+  <path d="M56 78 Q100 60 144 78 L141 92 Q100 80 59 92Z" fill="${p.visor}" opacity=".35"/>
+  <path d="M44 100 L58 100 L60 126 L48 122Z M156 100 L142 100 L140 126 L152 122Z" fill="${p.suit2}"/>
+  </svg>`;
+}
+const PLAYER_MECH = { c1: '#3d4858', c2: '#25d0c2', eye: '#7ffcff', head: 'visor', wing: 1, ant: 1, wep: 'rifle,shield' };
+const HERO = { name: 'カイ・アマギ', cls: '', svg: pilotSVG({ suit: '#1d3350', suit2: '#25d0c2', helm: '#e4e9f0', skin: '#f3d2b6', hair: '#1c2440', eye: '#2a7fd6', visor: '#7ffcff' }), voice: { pitch: 1.05, rate: 1.15, voiceIdx: 0 } };
+const RIVAL = { name: 'ヴァルド', cls: 'foe', svg: pilotSVG({ suit: '#2a1030', suit2: '#d0283a', helm: '#3a1a48', skin: '#e8c8b0', hair: '#d8dce4', eye: '#ff3048', visor: '#ff5a6a', mask: 1 }), voice: { pitch: 0.6, rate: 1.0, voiceIdx: 1 } };
 
 // ===== cards =====
 const TYPE = { atk: 'アタック', skl: 'スキル', pow: 'パワー' };
-// D(n): attack number shown on card, modified by strength/weak
 function D(n) {
   if (!C) return `${n}`;
   let v = n + C.p.st.str;
@@ -122,30 +226,32 @@ function D(n) {
   return v === n ? `${v}` : `<b class="${v > n ? 'up' : 'dn'}">${v}</b>`;
 }
 const allE = () => C.enemies.filter(e => e.hp > 0);
+// sp: special move -> cut-in + voice
 const CARDS = {
-  strike:   { n: '斬撃', t: 'atk', c: 1, r: 0, tg: 1, d: u => `${D(u ? 9 : 6)}ダメージ。`, p: (u, t) => hit(t, u ? 9 : 6) },
-  defend:   { n: '防御', t: 'skl', c: 1, r: 0, d: u => `${u ? 8 : 5}ブロック。`, p: u => gainBlock(u ? 8 : 5) },
-  smash:    { n: '強打', t: 'atk', c: 2, r: 0, tg: 1, d: u => `${D(u ? 10 : 8)}ダメージ。脆弱${u ? 3 : 2}を与える。`, p: (u, t) => { hit(t, u ? 10 : 8); apply(t, 'vuln', u ? 3 : 2); } },
-  cleave:   { n: '薙ぎ払い', t: 'atk', c: 1, r: 1, d: u => `敵全体に${D(u ? 11 : 8)}ダメージ。`, p: u => allE().forEach(e => hit(e, u ? 11 : 8)) },
-  twin:     { n: '二連斬', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 7 : 5)}ダメージを2回。`, p: (u, t) => { hit(t, u ? 7 : 5); hit(t, u ? 7 : 5); } },
-  heavy:    { n: '渾身の一撃', t: 'atk', c: 2, r: 1, tg: 1, d: u => `${D(u ? 19 : 14)}ダメージ。`, p: (u, t) => hit(t, u ? 19 : 14) },
-  shieldbash:{ n: '盾撃', t: 'atk', c: 1, r: 1, tg: 1, d: u => `現在のブロック値${u ? '+5' : ''}のダメージ。`, p: (u, t) => hit(t, C.p.block + (u ? 5 : 0)) },
-  parry:    { n: '受け流し', t: 'skl', c: 1, r: 1, d: u => `${u ? 11 : 8}ブロック。カードを1枚引く。`, p: u => { gainBlock(u ? 11 : 8); draw(1); } },
-  ironwall: { n: '鉄壁', t: 'skl', c: 2, r: 1, d: u => `${u ? 18 : 13}ブロック。`, p: u => gainBlock(u ? 18 : 13) },
-  insight:  { n: '閃き', t: 'skl', c: 1, r: 1, d: u => `カードを${u ? 4 : 3}枚引く。`, p: u => draw(u ? 4 : 3) },
-  venom:    { n: '毒刃', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 6 : 4)}ダメージ。毒${u ? 6 : 4}を与える。`, p: (u, t) => { hit(t, u ? 6 : 4); apply(t, 'poison', u ? 6 : 4); } },
-  reckless: { n: '捨て身', t: 'atk', c: 0, r: 1, tg: 1, d: u => `${D(u ? 12 : 9)}ダメージ。自分に3ダメージ。`, p: (u, t) => { hit(t, u ? 12 : 9); selfDmg(3); } },
-  frenzy:   { n: '乱れ斬り', t: 'atk', c: 1, r: 1, d: u => `ランダムな敵に${D(3)}ダメージを${u ? 5 : 3}回。`, p: u => { for (let i = 0; i < (u ? 5 : 3); i++) { const a = allE(); if (a.length) hit(pick(a), 3); } } },
-  intimidate:{ n: '威圧', t: 'skl', c: 0, r: 1, ex: 1, d: u => `敵全体に脱力${u ? 2 : 1}。廃棄。`, p: u => allE().forEach(e => apply(e, 'weak', u ? 2 : 1)) },
-  expose:   { n: '弱点看破', t: 'skl', c: 0, r: 1, tg: 1, ex: 1, d: u => `脆弱${u ? 3 : 2}を与える。廃棄。`, p: (u, t) => apply(t, 'vuln', u ? 3 : 2) },
-  miasma:   { n: '毒霧', t: 'skl', c: 1, r: 2, d: u => `敵全体に毒${u ? 6 : 4}。`, p: u => allE().forEach(e => apply(e, 'poison', u ? 6 : 4)) },
-  breath:   { n: '息吹', t: 'skl', c: 0, r: 2, ex: 1, d: u => `エネルギー+${u ? 2 : 1}。廃棄。`, p: u => { C.energy += u ? 2 : 1; } },
-  drain:    { n: '吸血斬', t: 'atk', c: 2, r: 2, tg: 1, ex: 1, d: u => `${D(u ? 14 : 10)}ダメージ。与えたダメージ分HP回復。廃棄。`, p: (u, t) => healP(hit(t, u ? 14 : 10)) },
-  whirl:    { n: '旋風', t: 'atk', c: 2, r: 2, d: u => `敵全体に${D(u ? 7 : 5)}ダメージを2回。`, p: u => { allE().forEach(e => hit(e, u ? 7 : 5)); allE().forEach(e => hit(e, u ? 7 : 5)); } },
-  bulwark:  { n: '不動の構え', t: 'skl', c: 1, r: 2, ex: 1, exu: false, d: u => `ブロックを2倍にする。${u ? '' : '廃棄。'}`, p: u => gainBlock(C.p.block) },
-  fury:     { n: '闘気', t: 'pow', c: 1, r: 2, d: u => `筋力+${u ? 3 : 2}。`, p: u => apply(C.p, 'str', u ? 3 : 2) },
-  harden:   { n: '硬化', t: 'pow', c: 1, r: 2, d: u => `毎ターン終了時に${u ? 6 : 4}ブロック。`, p: u => { C.pw.armor += u ? 6 : 4; } },
-  bloodlust:{ n: '血の渇き', t: 'pow', c: 2, cu: 1, r: 2, d: u => `毎ターン、カードを1枚多く引く。`, p: u => { C.pw.extraDraw += 1; } },
+  strike:   { n: 'ビームライフル', t: 'atk', c: 1, r: 0, tg: 1, d: u => `${D(u ? 9 : 6)}ダメージ。`, p: (u, t) => hit(t, u ? 9 : 6) },
+  defend:   { n: 'シールド', t: 'skl', c: 1, r: 0, d: u => `${u ? 8 : 5}ブロック。`, p: u => gainBlock(u ? 8 : 5) },
+  smash:    { n: 'バズーカ', t: 'atk', c: 2, r: 0, tg: 1, d: u => `${D(u ? 10 : 8)}ダメージ。装甲破損${u ? 3 : 2}を与える。`, p: (u, t) => { hit(t, u ? 10 : 8, 'boom'); apply(t, 'vuln', u ? 3 : 2); } },
+  cleave:   { n: 'マイクロミサイル', t: 'atk', c: 1, r: 1, d: u => `敵全体に${D(u ? 11 : 8)}ダメージ。`, p: u => allE().forEach(e => hit(e, u ? 11 : 8, 'boom')) },
+  twin:     { n: '二刀サーベル', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 7 : 5)}ダメージを2回。`, p: (u, t) => { hit(t, u ? 7 : 5); hit(t, u ? 7 : 5); } },
+  shieldbash:{ n: 'シールドバッシュ', t: 'atk', c: 1, r: 1, tg: 1, d: u => `現在のブロック値${u ? '+5' : ''}のダメージ。`, p: (u, t) => hit(t, C.p.block + (u ? 5 : 0), 'hit') },
+  parry:    { n: '回避機動', t: 'skl', c: 1, r: 1, d: u => `${u ? 11 : 8}ブロック。カードを1枚引く。`, p: u => { gainBlock(u ? 11 : 8); draw(1); } },
+  ironwall: { n: '防御モード', t: 'skl', c: 2, r: 1, d: u => `${u ? 18 : 13}ブロック。`, p: u => gainBlock(u ? 18 : 13) },
+  insight:  { n: '戦術予測', t: 'skl', c: 1, r: 1, d: u => `カードを${u ? 4 : 3}枚引く。`, p: u => draw(u ? 4 : 3) },
+  venom:    { n: 'ウイルス弾', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 6 : 4)}ダメージ。侵食${u ? 6 : 4}を与える。`, p: (u, t) => { hit(t, u ? 6 : 4); apply(t, 'poison', u ? 6 : 4); } },
+  reckless: { n: '特攻', t: 'atk', c: 0, r: 1, tg: 1, d: u => `${D(u ? 12 : 9)}ダメージ。自機に3ダメージ。`, p: (u, t) => { hit(t, u ? 12 : 9, 'hit'); selfDmg(3); } },
+  frenzy:   { n: 'バルカン掃射', t: 'atk', c: 1, r: 1, d: u => `ランダムな敵に${D(3)}ダメージを${u ? 5 : 3}回。`, p: u => { for (let i = 0; i < (u ? 5 : 3); i++) { const a = allE(); if (a.length) hit(pick(a), 3); } } },
+  intimidate:{ n: 'ジャミング', t: 'skl', c: 0, r: 1, ex: 1, d: u => `敵全体に出力低下${u ? 2 : 1}。廃棄。`, p: u => allE().forEach(e => apply(e, 'weak', u ? 2 : 1)) },
+  expose:   { n: 'ロックオン', t: 'skl', c: 0, r: 1, tg: 1, ex: 1, d: u => `装甲破損${u ? 3 : 2}を与える。廃棄。`, p: (u, t) => apply(t, 'vuln', u ? 3 : 2) },
+  breath:   { n: 'エネルギーチャージ', t: 'skl', c: 0, r: 1, ex: 1, d: u => `エネルギー+${u ? 2 : 1}。廃棄。`, p: u => { C.energy += u ? 2 : 1; } },
+  harden:   { n: 'オートシールド', t: 'pow', c: 1, r: 2, d: u => `毎ターン終了時に${u ? 6 : 4}ブロック。`, p: u => { C.pw.armor += u ? 6 : 4; } },
+  bloodlust:{ n: '量子演算', t: 'pow', c: 2, cu: 1, r: 2, d: u => `毎ターン、カードを1枚多く引く。`, p: u => { C.pw.extraDraw += 1; } },
+  // --- 必殺技 ---
+  heavy:    { n: 'ブラスターキャノン', t: 'atk', c: 2, r: 2, tg: 1, sp: '出力最大…撃ち抜けぇっ！', d: u => `${D(u ? 22 : 16)}ダメージ。`, p: (u, t) => hit(t, u ? 22 : 16, 'boom') },
+  whirl:    { n: 'フルバースト', t: 'atk', c: 2, r: 2, sp: '全砲門ロックオン…フルバースト！', d: u => `敵全体に${D(u ? 7 : 5)}ダメージを2回。`, p: u => { allE().forEach(e => hit(e, u ? 7 : 5, 'beam')); allE().forEach(e => hit(e, u ? 7 : 5, 'boom')); } },
+  drain:    { n: 'ドレインセイバー', t: 'atk', c: 2, r: 2, tg: 1, ex: 1, sp: 'その力…いただくぞ！', d: u => `${D(u ? 14 : 10)}ダメージ。与えたダメージ分HP回復。廃棄。`, p: (u, t) => healP(hit(t, u ? 14 : 10)) },
+  bulwark:  { n: 'フォトンフィールド', t: 'skl', c: 1, r: 2, ex: 1, exu: false, sp: 'フィールド全開！ここは通さない！', d: u => `ブロックを2倍にする。${u ? '' : '廃棄。'}`, p: u => gainBlock(C.p.block) },
+  fury:     { n: 'リミッター解除', t: 'pow', c: 1, r: 2, sp: 'リミッター解除！ここからが本番だ！', d: u => `出力+${u ? 3 : 2}。`, p: u => apply(C.p, 'str', u ? 3 : 2) },
+  miasma:   { n: 'ナノウイルス散布', t: 'skl', c: 1, r: 2, sp: 'システム侵食…逃げ場はないぞ！', d: u => `敵全体に侵食${u ? 6 : 4}。`, p: u => allE().forEach(e => apply(e, 'poison', u ? 6 : 4)) },
 };
 const COMMON = Object.keys(CARDS).filter(k => CARDS[k].r === 1);
 const RARE = Object.keys(CARDS).filter(k => CARDS[k].r === 2);
@@ -153,17 +259,17 @@ const costOf = c => (c.u && CARDS[c.id].cu != null) ? CARDS[c.id].cu : CARDS[c.i
 const exh = c => { const d = CARDS[c.id]; return !!d.ex && !(c.u && d.exu === false); };
 const randCard = rareChance => Math.random() < rareChance ? pick(RARE) : pick(COMMON);
 
-// ===== relics =====
+// ===== parts (relics) =====
 const RELICS = {
-  heart:   { n: '燃える心臓', a: '❤️‍🔥', d: '戦闘終了時にHPを6回復。' },
-  anchor:  { n: '錨', a: '⚓', d: '各戦闘の1ターン目に10ブロック。' },
-  lantern: { n: '古いランタン', a: '🏮', d: '各戦闘の1ターン目、エネルギー+1。' },
-  whet:    { n: '砥石', a: '🪨', d: '戦闘開始時に筋力+1。' },
-  vial:    { n: '毒の小瓶', a: '🧪', d: '戦闘開始時、敵全体に毒3。' },
-  bag:     { n: '革の鞄', a: '👜', d: '各戦闘の1ターン目、カードを2枚多く引く。' },
-  thorn:   { n: '茨の鎧', a: '🌵', d: '攻撃を受けるたびに攻撃者へ3ダメージ。' },
-  idol:    { n: '黄金の像', a: '🏺', d: '獲得するゴールド+25%。' },
-  feather: { n: '不死鳥の羽', a: '🪶', d: '最大HP+10。' },
+  heart:   { n: '自己修復装甲', a: '🧬', d: '戦闘終了時にHPを6回復。' },
+  anchor:  { n: '増加装甲', a: '🛡️', d: '各戦闘の1ターン目に10ブロック。' },
+  lantern: { n: '予備バッテリー', a: '🔋', d: '各戦闘の1ターン目、エネルギー+1。' },
+  whet:    { n: '照準補正AI', a: '🎯', d: '戦闘開始時に出力+1。' },
+  vial:    { n: 'ハッキングモジュール', a: '💾', d: '戦闘開始時、敵全体に侵食3。' },
+  bag:     { n: '高性能センサー', a: '📡', d: '各戦闘の1ターン目、カードを2枚多く引く。' },
+  thorn:   { n: 'リアクティブアーマー', a: '💥', d: '攻撃を受けるたびに攻撃者へ3ダメージ。' },
+  idol:    { n: '傭兵契約書', a: '📜', d: '獲得する資金+25%。' },
+  feather: { n: '強化フレーム', a: '🦾', d: '最大HP+10。' },
 };
 const has = k => G && G.relics.includes(k);
 function gainRelic(k) { G.relics.push(k); if (k === 'feather') { G.maxHp += 10; G.hp += 10; } }
@@ -171,24 +277,39 @@ function randRelic() { const a = Object.keys(RELICS).filter(k => !G.relics.inclu
 function gainGold(g) { g = has('idol') ? Math.floor(g * 1.25) : g; G.gold += g; return g; }
 
 // ===== enemies =====
-// intent fields: d=damage n=hits b=block str=strength ritual weak vuln poison
+// intent: d=damage n=hits b=block str ritual weak vuln poison sp=cut-in name line
 const ENEMIES = {
-  slime:  { n: 'スライム', a: '🟢', hp: [12, 16], ai: e => e.turn % 3 === 2 ? { d: 3, weak: 1 } : { d: rnd(5, 7) } },
-  rat:    { n: '大ネズミ', a: '🐀', hp: [10, 13], ai: e => Math.random() < 0.6 ? { d: 3, n: 2 } : { d: 6 } },
-  skel:   { n: '骸骨兵', a: '💀', hp: [22, 26], ai: e => e.turn % 2 ? { b: 6, d: 5 } : { d: 9 } },
-  moth:   { n: '毒蛾', a: '🦋', hp: [14, 18], ai: e => e.turn % 2 === 0 ? { d: 2, poison: 3 } : { d: 6 } },
-  cultist:{ n: '狂信者', a: '🧙', hp: [46, 52], ai: e => e.turn === 0 ? { ritual: 3 } : { d: 6 } },
-  knight: { n: '鎧騎士', a: '🛡️', hp: [72, 76], ai: e => [{ d: 14 }, { b: 12, d: 6 }, { str: 3 }][e.turn % 3] },
-  golem:  { n: '石の巨人', a: '🗿', hp: [88, 92], ai: e => e.turn === 0 ? { b: 15 } : (e.turn % 2 ? { d: 20 } : { d: 6, n: 2, vuln: 1 }) },
-  wraith: { n: '亡霊', a: '👻', hp: [58, 62], ai: e => e.turn % 3 === 0 ? { weak: 2, vuln: 2 } : { d: 5, n: 3 } },
-  boss:   { n: '迷宮の主', a: '🐉', hp: [180, 180], boss: 1, ai: e => [{ d: 9, n: 2 }, { weak: 2, vuln: 2, b: 10 }, { d: 26 }, { str: 3, b: 20 }][e.turn % 4] },
+  grunt:  { n: '量産機ガルド', m: { c1: '#5b6b3a', c2: '#3a4426', eye: '#ff4a5a', head: 'visor', wep: 'rifle' }, hp: [12, 16], ai: e => e.turn % 3 === 2 ? { d: 3, weak: 1 } : { d: rnd(5, 7) } },
+  drone:  { n: '攻撃ドローン', m: { drone: 1, c1: '#5a5f6a', c2: '#2e323a', eye: '#ff4a5a' }, hp: [10, 13], ai: e => Math.random() < 0.6 ? { d: 3, n: 2 } : { d: 6 } },
+  borg:   { n: '重装機ボルグ', m: { c1: '#6a5a48', c2: '#3c3228', eye: '#ffaa30', head: 'slit', wep: 'shield,rifle' }, hp: [22, 26], ai: e => e.turn % 2 ? { b: 6, d: 5 } : { d: 9 } },
+  ewar:   { n: '電子戦機', m: { c1: '#3a4a5a', c2: '#7a3a8a', eye: '#d06aff', head: 'cluster', wep: 'cannon' }, hp: [14, 18], ai: e => e.turn % 2 === 0 ? { d: 2, poison: 3 } : { d: 6 } },
+  berserk:{ n: '暴走試作機', m: { c1: '#7a2a2a', c2: '#2a1a1a', eye: '#ff3030', head: 'slit', wep: 'blade' }, hp: [46, 52], ai: e => e.turn === 0 ? { ritual: 3 } : { d: 6 } },
+  garm:   { n: '重装型ガルム', m: { c1: '#4a5560', c2: '#c08a20', eye: '#ffcc30', head: 'visor', wep: 'shield,blade' }, hp: [72, 76], ai: e => [{ d: 14 }, { b: 12, d: 6 }, { str: 3 }][e.turn % 3] },
+  tortoise:{ n: '要塞機トータス', m: { c1: '#555a48', c2: '#2c3024', eye: '#ff6a30', head: 'cluster', wep: 'cannon,shield' }, hp: [88, 92], ai: e => e.turn === 0 ? { b: 15 } : (e.turn % 2 ? { d: 20 } : { d: 6, n: 2, vuln: 1 }) },
+  phantom:{ n: 'ステルス機ファントム', m: { c1: '#1e2430', c2: '#3a4458', eye: '#40ffb0', head: 'slit', wing: 1, wep: 'blade' }, hp: [58, 62], ai: e => e.turn % 3 === 0 ? { weak: 2, vuln: 2 } : { d: 5, n: 3 } },
+  boss:   { n: 'カタストロフ', boss: 1, m: { c1: '#1a1a24', c2: '#c0283a', eye: '#ff3048', head: 'slit', wing: 1, ant: 1, wep: 'cannon,blade' }, hp: [180, 180],
+            ai: e => [{ d: 9, n: 2 }, { weak: 2, vuln: 2, b: 10 }, { d: 26, sp: 'カタストロフ・バスター', line: '消えろ…カタストロフ・バスター！' }, { str: 3, b: 20 }][e.turn % 4] },
 };
-const EASY = [['slime', 'slime'], ['rat', 'rat'], ['skel'], ['moth', 'slime'], ['cultist']];
-const HARD = [['skel', 'moth'], ['cultist', 'rat'], ['slime', 'slime', 'rat'], ['skel', 'skel'], ['moth', 'moth', 'rat']];
-const ELITES = [['knight'], ['golem'], ['wraith', 'rat']];
+const EASY = [['grunt', 'grunt'], ['drone', 'drone'], ['borg'], ['ewar', 'grunt'], ['berserk']];
+const HARD = [['borg', 'ewar'], ['berserk', 'drone'], ['grunt', 'grunt', 'drone'], ['borg', 'borg'], ['ewar', 'ewar', 'drone']];
+const ELITES = [['garm'], ['tortoise'], ['phantom', 'drone']];
 function mkEnemy(k, i) {
   const d = ENEMIES[k]; const hp = rnd(d.hp[0], d.hp[1]);
   return { id: 'e' + i, k, def: d, hp, maxHp: hp, block: 0, st: { str: 0, weak: 0, vuln: 0, poison: 0, ritual: 0 }, turn: 0, intent: null };
+}
+
+// ===== cut-in =====
+function cutIn(who, title, line, ms = 1600) {
+  return new Promise(res => {
+    sfx('cut'); speak(line, who.voice);
+    const d = document.createElement('div'); d.className = 'cutin ' + who.cls;
+    d.innerHTML = `<div class="cbg"></div><div class="cband"><div class="speed"></div><div class="portrait">${who.svg}</div>
+      <div class="ctext"><div class="cline">${who.name}<br>「${line}」</div><div class="cname">${title}</div></div></div><div class="flash"></div>`;
+    document.body.appendChild(d);
+    let done = false;
+    const end = () => { if (done) return; done = true; d.classList.add('out'); setTimeout(() => { d.remove(); res(); }, 220); };
+    d.onclick = end; setTimeout(end, ms);
+  });
 }
 
 // ===== combat mechanics =====
@@ -204,8 +325,8 @@ function dealTo(tgt, v) {
   fx(tgt.id, lost > 0 ? `-${lost}` : (b > 0 ? 'ブロック' : '0'), lost > 0 ? 'dmg' : 'blk', true);
   return lost;
 }
-function hit(t, base) { if (!t || t.hp <= 0) return 0; return dealTo(t, atkVal(base, C.p, t)); }
-function gainBlock(n) { if (n <= 0) return; C.p.block += n; fx('p', `+${n}🛡`, 'blk'); }
+function hit(t, base, snd = 'beam') { if (!t || t.hp <= 0) return 0; sfx(snd); return dealTo(t, atkVal(base, C.p, t)); }
+function gainBlock(n) { if (n <= 0) return; C.p.block += n; sfx('blk'); fx('p', `+${n}🛡`, 'blk'); }
 function apply(t, k, n) { if (t.hp <= 0) return; t.st[k] = (t.st[k] || 0) + n; }
 function selfDmg(n) { const l = Math.min(C.p.hp, n); C.p.hp -= l; fx('p', `-${l}`, 'dmg', true); }
 function healP(n) { if (n <= 0) return; const h = Math.min(n, C.p.maxHp - C.p.hp); C.p.hp += h; if (h) fx('p', `+${h}`, 'heal'); }
@@ -221,7 +342,7 @@ function dec(x) { if (x.st.weak > 0) x.st.weak--; if (x.st.vuln > 0) x.st.vuln--
 function startCombat(kind) {
   const grp = kind === 'boss' ? ['boss'] : kind === 'elite' ? pick(ELITES) : pick(G.floor <= 4 ? EASY : HARD);
   C = {
-    kind, turn: 0, energy: 3, maxEnergy: 3, pw: { armor: 0, extraDraw: 0 },
+    kind, turn: 0, energy: 3, maxEnergy: 3, pw: { armor: 0, extraDraw: 0 }, over: false,
     p: { id: 'p', hp: G.hp, maxHp: G.maxHp, block: 0, st: { str: 0, weak: 0, vuln: 0, poison: 0 } },
     enemies: grp.map(mkEnemy),
     draw: shuffle(G.deck.map(c => ({ ...c }))), hand: [], discard: [], exhaust: [],
@@ -230,11 +351,14 @@ function startCombat(kind) {
   if (has('vial')) C.enemies.forEach(e => e.st.poison += 3);
   C.enemies.forEach(e => e.intent = e.def.ai(e));
   G.screen = 'combat'; sel = null;
-  startTurn();
+  if (kind === 'boss') {
+    busy = true; render();
+    cutIn(RIVAL, '敵エース出現', '来たか、アークライト…ここがお前の墓標だ。', 2600).then(() => { busy = false; startTurn(); });
+  } else startTurn();
 }
 function startTurn() {
   C.turn++; C.p.block = 0;
-  if (C.p.st.poison > 0) { const l = Math.min(C.p.hp, C.p.st.poison); C.p.hp -= l; fx('p', `-${l}☠`, 'dmg', true); C.p.st.poison--; if (C.p.hp <= 0) { render(); return lose(); } }
+  if (C.p.st.poison > 0) { const l = Math.min(C.p.hp, C.p.st.poison); C.p.hp -= l; fx('p', `-${l}☣`, 'dmg', true); C.p.st.poison--; if (C.p.hp <= 0) { render(); return lose(); } }
   if (C.turn === 1 && has('anchor')) gainBlock(10);
   C.energy = C.maxEnergy + (C.turn === 1 && has('lantern') ? 1 : 0);
   draw(5 + C.pw.extraDraw + (C.turn === 1 && has('bag') ? 2 : 0));
@@ -242,11 +366,12 @@ function startTurn() {
 }
 function tapCard(uid) {
   if (busy || C.over) return;
+  ac();
   if (sel === uid) { sel = null; return render(); }
   playCard(uid, null);
 }
 function tapEnemy(i) { if (busy || C.over || sel == null) return; playCard(sel, i); }
-function playCard(uid, ti) {
+async function playCard(uid, ti) {
   const i = C.hand.findIndex(c => c.uid === uid); if (i < 0) return;
   const card = C.hand[i], def = CARDS[card.id], cost = costOf(card);
   if (cost > C.energy) { sel = null; render(); return toast('エネルギーが足りない'); }
@@ -257,6 +382,11 @@ function playCard(uid, ti) {
     if (!t || t.hp <= 0) { sel = uid; return render(); }
   }
   C.energy -= cost; C.hand.splice(i, 1); sel = null;
+  if (def.sp) {
+    busy = true; render();
+    await cutIn(HERO, def.n + (card.u ? '+' : ''), def.sp);
+    busy = false; if (!C) return;
+  }
   def.p(card.u, t);
   if (def.t !== 'pow') (exh(card) ? C.exhaust : C.discard).push(card);
   render();
@@ -276,7 +406,7 @@ async function endTurn() {
     if (e.hp <= 0) continue;
     e.block = 0;
     if (e.st.poison > 0) {
-      const l = Math.min(e.hp, e.st.poison); e.hp -= l; e.st.poison--; fx(e.id, `-${l}☠`, 'dmg', true);
+      const l = Math.min(e.hp, e.st.poison); e.hp -= l; e.st.poison--; fx(e.id, `-${l}☣`, 'dmg', true);
       render(); await sleep(300);
       if (e.hp <= 0) continue;
     }
@@ -293,11 +423,13 @@ async function endTurn() {
 }
 async function doIntent(e) {
   const it = e.intent;
+  if (it.sp) await cutIn(RIVAL, it.sp, it.line);
   if (it.b) { e.block += it.b; fx(e.id, `+${it.b}🛡`, 'blk'); }
-  if (it.str) { e.st.str += it.str; fx(e.id, `筋力+${it.str}`, 'info'); }
-  if (it.ritual) { e.st.ritual += it.ritual; e.ritJust = true; fx(e.id, '儀式', 'info'); }
+  if (it.str) { e.st.str += it.str; fx(e.id, `出力+${it.str}`, 'info'); }
+  if (it.ritual) { e.st.ritual += it.ritual; e.ritJust = true; fx(e.id, '暴走', 'info'); }
   if (it.d) {
     for (let k = 0; k < (it.n || 1); k++) {
+      sfx(it.d >= 15 ? 'boom' : 'hit');
       dealTo(C.p, atkVal(it.d, e, C.p));
       if (has('thorn') && e.hp > 0) dealTo(e, 3);
       render(); await sleep(220);
@@ -307,24 +439,24 @@ async function doIntent(e) {
   if (it.weak) C.p.st.weak += it.weak;
   if (it.vuln) C.p.st.vuln += it.vuln;
   if (it.poison) C.p.st.poison += it.poison;
-  if (it.weak || it.vuln || it.poison) fx('p', '弱体化', 'info');
+  if (it.weak || it.vuln || it.poison) fx('p', '妨害', 'info');
 }
 function win() {
   if (!C || G.screen !== 'combat') return;
   G.hp = C.p.hp;
   if (has('heart')) G.hp = Math.min(G.maxHp, G.hp + 6);
   const kind = C.kind; C = null;
-  if (kind === 'boss') { G.screen = 'end'; G.won = true; return render(); }
+  if (kind === 'boss') { G.screen = 'end'; G.won = true; speak('ミッション、コンプリート。帰投する。', HERO.voice); return render(); }
   const elite = kind === 'elite';
   const cards = new Set(); while (cards.size < 3) cards.add(randCard(elite ? 0.45 : 0.22));
   G.reward = { gold: gainGold(elite ? rnd(30, 40) : rnd(12, 20)), cards: [...cards], cardTaken: false, relic: elite ? randRelic() : null, relicTaken: false };
   G.screen = 'reward'; render();
 }
-function lose() { C = null; busy = false; G.hp = 0; G.screen = 'end'; G.won = false; render(); }
+function lose() { C = null; busy = false; G.hp = 0; G.screen = 'end'; G.won = false; speak('機体が…もたない…！', HERO.voice); render(); }
 
 // ===== map =====
 const ROWS = 11, COLS = 7;
-const ICON = { battle: '⚔️', elite: '😈', rest: '🔥', shop: '💰', treasure: '🎁', event: '❓', boss: '🐉' };
+const ICON = { battle: '⚔️', elite: '☠️', rest: '🔧', shop: '💰', treasure: '📦', event: '❓' };
 function genMap() {
   const grid = [...Array(ROWS)].map(() => Array(COLS).fill(null));
   const node = (r, c) => grid[r][c] || (grid[r][c] = { r, c, next: [], type: null });
@@ -362,6 +494,7 @@ function available() {
   return G.pos.next.map(c => g[G.pos.r + 1][c]);
 }
 function goNode(r, c) {
+  ac();
   const av = available();
   if (r === 'boss') { if (!av.includes('boss')) return; G.floor = ROWS + 1; return startCombat('boss'); }
   const n = G.map[r][c]; if (!av.includes(n)) return;
@@ -371,20 +504,24 @@ function goNode(r, c) {
     case 'elite': return startCombat('elite');
     case 'rest': G.screen = 'rest'; return render();
     case 'shop': return openShop();
-    case 'treasure': { const k = randRelic(); G.event = { t: k ? `宝箱を開けた。\n${RELICS[k].a} ${RELICS[k].n}：${RELICS[k].d}` : `宝箱は空だった…代わりに${gainGold(50)}ゴールド。`, opts: [{ l: '先へ進む', go: toMap }] }; if (k) gainRelic(k); G.screen = 'event'; return render(); }
+    case 'treasure': {
+      const k = randRelic();
+      G.event = { t: k ? `補給コンテナを回収した。\n${RELICS[k].a} ${RELICS[k].n}：${RELICS[k].d}` : `コンテナには資金しか入っていなかった。${gainGold(50)}クレジット獲得。`, opts: [{ l: '進軍する', go: toMap }] };
+      if (k) gainRelic(k); G.screen = 'event'; return render();
+    }
     case 'event': return doEvent();
   }
 }
 function toMap() { G.screen = 'map'; G.modal = null; render(); }
 function doEvent() {
   const x = Math.random();
-  if (x < 0.3) G.event = { t: '暗がりの奥で何かが動いた…！', opts: [{ l: '戦う', go: () => startCombat('normal') }] };
-  else if (x < 0.5) { const g = gainGold(rnd(40, 70)); G.event = { t: `崩れた壁の中に古い財布を見つけた。\n${g}ゴールドを手に入れた。`, opts: [{ l: '先へ進む', go: toMap }] }; }
-  else if (x < 0.7) { const h = Math.min(G.maxHp - G.hp, Math.floor(G.maxHp * 0.25)); G.hp += h; G.event = { t: `澄んだ泉で体を休めた。\nHPが${h}回復した。`, opts: [{ l: '先へ進む', go: toMap }] }; }
+  if (x < 0.3) G.event = { t: 'レーダーに所属不明機の反応！\n回避は間に合わない。', opts: [{ l: '迎撃する', go: () => startCombat('normal') }] };
+  else if (x < 0.5) { const g = gainGold(rnd(40, 70)); G.event = { t: `撃墜された輸送機の残骸から物資を回収した。\n${g}クレジットを手に入れた。`, opts: [{ l: '進軍する', go: toMap }] }; }
+  else if (x < 0.7) { const h = Math.min(G.maxHp - G.hp, Math.floor(G.maxHp * 0.25)); G.hp += h; G.event = { t: `友軍の補給艦と合流し、応急修理を受けた。\nHPが${h}回復した。`, opts: [{ l: '進軍する', go: toMap }] }; }
   else G.event = {
-    t: '血の跡がついた祭壇がある。\n「代償を払う者に力を」と刻まれている。',
+    t: '放棄された研究施設を発見した。\n未調整の試作プログラムが残っている。',
     opts: [
-      { l: '血を捧げる（HP-8、レアカードを得る）', go: () => { G.hp = Math.max(1, G.hp - 8); const k = pick(RARE); G.deck.push(mk(k)); G.event = { t: `力が流れ込んでくる…\n「${CARDS[k].n}」をデッキに加えた。`, opts: [{ l: '先へ進む', go: toMap }] }; render(); } },
+      { l: 'リスク承知でインストール（HP-8、レアカード）', go: () => { G.hp = Math.max(1, G.hp - 8); const k = pick(RARE); G.deck.push(mk(k)); G.event = { t: `機体に負荷がかかったが、システムが書き換わった。\n「${CARDS[k].n}」をデッキに加えた。`, opts: [{ l: '進軍する', go: toMap }] }; render(); } },
       { l: '立ち去る', go: toMap },
     ],
   };
@@ -393,20 +530,18 @@ function doEvent() {
 function evOpt(i) { G.event.opts[i].go(); }
 
 // ===== reward / rest / shop =====
-function takeGoldDone() { }
 function takeCard(i) { const r = G.reward; if (r.cardTaken) return; G.deck.push(mk(r.cards[i])); r.cardTaken = true; render(); }
 function skipCard() { G.reward.cardTaken = true; render(); }
 function takeRelic() { const r = G.reward; if (r.relicTaken || !r.relic) return; gainRelic(r.relic); r.relicTaken = true; render(); }
 function restHeal() { G.hp = Math.min(G.maxHp, G.hp + Math.floor(G.maxHp * 0.3)); toMap(); }
 function restUpgrade() {
   const cands = G.deck.filter(c => !c.u);
-  if (!cands.length) return toast('強化できるカードがない');
-  G.modal = { title: '強化するカードを選ぶ', cards: cands, pick: c => { c.u = true; toast(`${CARDS[c.id].n}+ に強化した`); toMap(); }, cancel: true };
+  if (!cands.length) return toast('改修できるカードがない');
+  G.modal = { title: '改修するカードを選ぶ', cards: cands, pick: c => { c.u = true; toast(`${CARDS[c.id].n}+ に改修した`); toMap(); } };
   render();
 }
 function openShop() {
-  const items = [];
-  const used = new Set();
+  const items = [], used = new Set();
   for (let i = 0; i < 5; i++) {
     let k; do k = i < 3 ? pick(COMMON) : pick(RARE); while (used.has(k)); used.add(k);
     items.push({ k, price: i < 3 ? rnd(45, 60) : rnd(75, 95), sold: false });
@@ -415,30 +550,29 @@ function openShop() {
   G.shop = { items, relic: rk ? { k: rk, price: rnd(130, 160), sold: false } : null, removeUsed: false, removePrice: 75 };
   G.screen = 'shop'; render();
 }
-function buyCard(i) { const it = G.shop.items[i]; if (it.sold) return; if (G.gold < it.price) return toast('ゴールドが足りない'); G.gold -= it.price; it.sold = true; G.deck.push(mk(it.k)); render(); }
-function buyRelic() { const it = G.shop.relic; if (!it || it.sold) return; if (G.gold < it.price) return toast('ゴールドが足りない'); G.gold -= it.price; it.sold = true; gainRelic(it.k); render(); }
+function buyCard(i) { const it = G.shop.items[i]; if (it.sold) return; if (G.gold < it.price) return toast('資金が足りない'); G.gold -= it.price; it.sold = true; G.deck.push(mk(it.k)); render(); }
+function buyRelic() { const it = G.shop.relic; if (!it || it.sold) return; if (G.gold < it.price) return toast('資金が足りない'); G.gold -= it.price; it.sold = true; gainRelic(it.k); render(); }
 function buyRemove() {
-  const s = G.shop; if (s.removeUsed) return; if (G.gold < s.removePrice) return toast('ゴールドが足りない');
-  G.modal = { title: '削除するカードを選ぶ', cards: G.deck, pick: c => { G.gold -= s.removePrice; s.removeUsed = true; G.deck = G.deck.filter(x => x !== c); G.modal = null; toast(`${CARDS[c.id].n}を削除した`); render(); }, cancel: true };
+  const s = G.shop; if (s.removeUsed) return; if (G.gold < s.removePrice) return toast('資金が足りない');
+  G.modal = { title: '外すカードを選ぶ', cards: G.deck, pick: c => { G.gold -= s.removePrice; s.removeUsed = true; G.deck = G.deck.filter(x => x !== c); G.modal = null; toast(`${CARDS[c.id].n}を外した`); render(); } };
   render();
 }
 
 // ===== modal =====
-function showDeck() { G.modal = { title: `デッキ（${G.deck.length}枚）`, cards: G.deck, cancel: true }; render(); }
+function showDeck() { G.modal = { title: `デッキ（${G.deck.length}枚）`, cards: G.deck }; render(); }
 function showPile(w) {
   const src = w === 'draw' ? [...C.draw].sort((a, b) => a.id < b.id ? -1 : 1) : w === 'discard' ? C.discard : C.exhaust;
-  G.modal = { title: (w === 'draw' ? '山札' : w === 'discard' ? '捨札' : '廃棄') + `（${src.length}枚）`, cards: src, cancel: true }; render();
+  G.modal = { title: (w === 'draw' ? '山札' : w === 'discard' ? '捨札' : '廃棄') + `（${src.length}枚）`, cards: src }; render();
 }
-function showRelics() { G.modal = { title: 'レリック', relics: true, cancel: true }; render(); }
-function showHelp() { G.modal = { title: '遊び方', help: true, cancel: true }; render(); }
+function showRelics() { G.modal = { title: '搭載パーツ', relics: true }; render(); }
+function showHelp() { G.modal = { title: '遊び方', help: true }; render(); }
 function modalPick(i) { const m = G.modal; if (m && m.pick) m.pick(m.cards[i]); }
 function closeModal() { G.modal = null; render(); }
 
 // ===== effects =====
 function fx(id, text, cls, shake) { fxQ.push({ id, text, cls, shake }); }
 function flushFx() {
-  const q = fxQ; fxQ = [];
-  const count = {};
+  const q = fxQ; fxQ = []; const count = {};
   for (const f of q) {
     const el = document.querySelector(`[data-ent="${f.id}"]`); if (!el) continue;
     const r = el.getBoundingClientRect(); const k = count[f.id] = (count[f.id] || 0) + 1;
@@ -451,26 +585,26 @@ function flushFx() {
 function toast(t) { const s = document.createElement('div'); s.className = 'toast'; s.textContent = t; document.body.appendChild(s); setTimeout(() => s.remove(), 1200); }
 
 // ===== render =====
-const ST = { str: ['💪', '筋力'], weak: ['🥀', '脱力'], vuln: ['💔', '脆弱'], poison: ['☠️', '毒'], ritual: ['🔮', '儀式'] };
-function stHTML(st) { return `<div class="sts">${Object.keys(ST).filter(k => st[k]).map(k => `<span class="st" title="${ST[k][1]}">${ST[k][0]}${ST[k][1]}${st[k]}</span>`).join('')}</div>`; }
-function bar(x) { return `<div class="hpbar ${x.block ? 'blk' : ''}"><div style="width:${x.hp / x.maxHp * 100}%"></div><span>${x.block ? `🛡${x.block}　` : ''}${x.hp}/${x.maxHp}</span></div>`; }
+const ST = { str: ['⚡', '出力'], weak: ['🔻', '出力低下'], vuln: ['💔', '装甲破損'], poison: ['☣️', '侵食'], ritual: ['🔥', '暴走'] };
+function stHTML(st) { return `<div class="sts">${Object.keys(ST).filter(k => st[k]).map(k => `<span class="st">${ST[k][0]}${ST[k][1]}${st[k]}</span>`).join('')}</div>`; }
+function bar(x, me) { return `<div class="hpbar ${me ? 'me' : ''} ${x.block ? 'blk' : ''}"><div style="width:${x.hp / x.maxHp * 100}%"></div><span>${x.block ? `🛡${x.block}　` : ''}${x.hp}/${x.maxHp}</span></div>`; }
 function cardHTML(c, o = {}) {
   const d = CARDS[c.id];
   return `<div class="card t-${d.t} r${d.r} ${o.dim ? 'dim' : ''} ${o.sel ? 'sel' : ''}" ${o.style ? `style="${o.style}"` : ''} ${o.on ? `onclick="${o.on}"` : ''}>
-    <div class="cost">${costOf(c)}</div><div class="cn ${c.u ? 'up' : ''}">${d.n}${c.u ? '+' : ''}</div><div class="ct">${TYPE[d.t]}</div><div class="cd">${d.d(c.u)}</div></div>`;
+    <div class="cost">${costOf(c)}</div>${d.sp ? '<div class="sp">必殺</div>' : ''}<div class="cn ${c.u ? 'up' : ''}">${d.n}${c.u ? '+' : ''}</div><div class="ct">${TYPE[d.t]}</div><div class="cd">${d.d(c.u)}</div></div>`;
 }
 function intentHTML(e) {
   const it = e.intent; let s = '';
-  if (it.d) s += `<span class="atk">⚔️${atkVal(it.d, e, C.p)}${it.n > 1 ? '×' + it.n : ''}</span> `;
+  if (it.d) s += `<span class="atk">${it.sp ? '‼️' : '⚔️'}${atkVal(it.d, e, C.p)}${it.n > 1 ? '×' + it.n : ''}</span> `;
   if (it.b) s += '🛡️';
-  if (it.str || it.ritual) s += '💪';
+  if (it.str || it.ritual) s += '⚡';
   if (it.weak || it.vuln || it.poison) s += '🌀';
   return s;
 }
 function topbar() {
-  return `<div class="top"><span>❤️ ${C ? C.p.hp : G.hp}/${G.maxHp}</span><span>💰 ${G.gold}</span><span>🏰 ${G.floor}階</span>
+  return `<div class="top"><span>❤️ ${C ? C.p.hp : G.hp}/${G.maxHp}</span><span>💰 ${G.gold}</span><span>📍 ${G.floor}</span>
   <span class="rel" onclick="showRelics()">${G.relics.map(k => RELICS[k].a).join('')}</span><span class="sp"></span>
-  <button onclick="showHelp()">?</button><button onclick="showDeck()">📚 ${G.deck.length}</button></div>`;
+  <button onclick="toggleMute()">${muted ? '🔇' : '🔊'}</button><button onclick="showHelp()">?</button><button onclick="showDeck()">📚 ${G.deck.length}</button></div>`;
 }
 function render() {
   const s = G ? G.screen : 'title';
@@ -489,16 +623,19 @@ function render() {
   flushFx();
 }
 function renderTitle() {
-  return `<div class="screen center"><h1>灯火の迷宮</h1><div class="sub">デッキ構築ローグライク</div>
+  return `<div class="screen center"><h1><small>MECHA DECKBUILDER</small>鋼翼のアークライト</h1>
+  <div class="hero">${mechSVG(PLAYER_MECH)}</div>
+  <div class="sub">パイロット：${HERO.name}　／　機体：アークライト</div>
   <div class="howto">${helpText()}</div>
-  <button class="primary" style="font-size:18px;padding:14px 40px" onclick="newGame()">冒険を始める</button></div>`;
+  <button class="primary" style="font-size:18px;padding:14px 40px" onclick="newGame()">出撃する</button>
+  <div class="sub">🔊 必殺技でカットインと音声が出ます（右上でミュート可）</div></div>`;
 }
 function helpText() {
-  return `・マップを下から上へ進み、最上階の<b>迷宮の主</b>を倒せばクリア。<br>
-  ・毎ターン<b>エネルギー3</b>と手札5枚。カードをタップで使用（攻撃は敵をタップで対象選択）。<br>
-  ・敵の頭上の表示が<b>次の行動</b>。⚔️攻撃 🛡️防御 💪強化 🌀弱体化。<br>
-  ・<b>ブロック</b>はそのターンだけダメージを防ぐ。<b>脆弱</b>＝受けるダメージ1.5倍、<b>脱力</b>＝与えるダメージ0.75倍、<b>毒</b>＝ターン開始時にダメージ（毎ターン1減）。<br>
-  ・戦闘に勝つとカードを1枚追加できる。休憩所🔥で回復か強化、商人💰で購入やカード削除。`;
+  return `・戦域マップを下から上へ進み、最奥の敵エース機<b>カタストロフ</b>を撃破すれば任務完了。<br>
+  ・毎ターン<b>エネルギー3</b>と手札5枚。カードをタップで使用（攻撃は敵をタップで対象選択）。<b>必殺</b>カードはカットイン演出つき。<br>
+  ・敵の頭上は<b>次の行動</b>。⚔️攻撃 ‼️必殺 🛡️防御 ⚡強化 🌀妨害。<br>
+  ・<b>ブロック</b>はそのターンだけダメージを防ぐ。<b>装甲破損</b>＝被ダメージ1.5倍、<b>出力低下</b>＝与ダメージ0.75倍、<b>侵食</b>＝ターン開始時にダメージ（毎ターン1減）。<br>
+  ・勝利でカード追加。補給ポイント🔧で修理か改修、ジャンク屋💰で購入やカード整理。`;
 }
 function renderMap() {
   const W = 350, H = 60 + ROWS * 64 + 30;
@@ -510,17 +647,18 @@ function renderMap() {
     const vis = G.visited.includes(r + ',' + n.c);
     if (r < ROWS - 1) for (const nc of n.next) {
       const walked = vis && G.visited.includes((r + 1) + ',' + nc);
-      lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${X(nc)}" y2="${Y(r + 1)}" stroke="${walked ? '#ffcf7a' : '#4a4360'}" stroke-width="${walked ? 3 : 2}" stroke-dasharray="${walked ? '' : '4 4'}"/>`;
-    } else lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${W / 2}" y2="40" stroke="#4a4360" stroke-width="2" stroke-dasharray="4 4"/>`;
+      lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${X(nc)}" y2="${Y(r + 1)}" stroke="${walked ? '#7fe6ff' : '#2c4266'}" stroke-width="${walked ? 3 : 2}" stroke-dasharray="${walked ? '' : '4 4'}"/>`;
+    } else lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${W / 2}" y2="40" stroke="#2c4266" stroke-width="2" stroke-dasharray="4 4"/>`;
     const isAv = av.includes(n);
-    nodes += `<g class="node ${isAv ? 'av' : ''}" ${isAv ? `onclick="goNode(${r},${n.c})"` : ''} data-row="${r}">
-      <circle cx="${X(n.c)}" cy="${Y(r)}" r="18" fill="${vis ? '#5a4a2a' : '#262033'}" stroke="#4a4360" stroke-width="2"/>
+    nodes += `<g class="node ${isAv ? 'av' : ''}" ${isAv ? `onclick="goNode(${r},${n.c})"` : ''}>
+      <circle cx="${X(n.c)}" cy="${Y(r)}" r="18" fill="${vis ? '#124a5c' : '#111c32'}" stroke="#2c4266" stroke-width="2"/>
       <text x="${X(n.c)}" y="${Y(r) + 7}" text-anchor="middle" font-size="19" ${vis || isAv || !G.pos || n.r > G.pos.r ? '' : 'opacity=".35"'}>${ICON[n.type]}</text></g>`;
   }
   const bAv = av.includes('boss');
-  nodes += `<g class="node ${bAv ? 'av' : ''}" ${bAv ? `onclick="goNode('boss')"` : ''} data-row="boss"><circle cx="${W / 2}" cy="40" r="26" fill="#3a1e22" stroke="#c0505a" stroke-width="3"/><text x="${W / 2}" y="51" text-anchor="middle" font-size="30">🐉</text></g>`;
+  nodes += `<g class="node ${bAv ? 'av' : ''}" ${bAv ? `onclick="goNode('boss')"` : ''}><circle cx="${W / 2}" cy="40" r="28" fill="#3a0e18" stroke="#d0283a" stroke-width="3"/>
+    <svg x="${W / 2 - 22}" y="14" width="44" height="48">${mechSVG(ENEMIES.boss.m).replace(/^<svg /, '<svg width="44" height="48" ')}</svg></g>`;
   return `<div class="screen" style="padding-bottom:8px"><div class="mapwrap" id="mapwrap"><svg viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg></div>
-  <div class="legend">⚔️戦闘 😈エリート ❓イベント 🔥休憩 💰商人 🎁宝箱 ／ 光っているマスを選ぶ</div></div>`;
+  <div class="legend">⚔️戦闘 ☠️エース部隊 ❓不明 🔧補給 💰ジャンク屋 📦コンテナ ／ 光っているマスを選ぶ</div></div>`;
 }
 function scrollMap() {
   const w = document.getElementById('mapwrap'); if (!w) return;
@@ -533,14 +671,14 @@ function renderCombat() {
   const width = Math.min(window.innerWidth, 600) - 20;
   const ov = n > 1 ? Math.max(0, (n * 86 - width) / (n - 1)) : 0;
   const pw = [];
-  if (C.pw.armor) pw.push(`🪨硬化${C.pw.armor}`);
-  if (C.pw.extraDraw) pw.push(`🩸渇き${C.pw.extraDraw}`);
+  if (C.pw.armor) pw.push(`🛡オートシールド${C.pw.armor}`);
+  if (C.pw.extraDraw) pw.push(`🧠量子演算${C.pw.extraDraw}`);
   return `<div class="combat">
   <div class="enemies">${C.enemies.map((e, i) => `<div class="ent enemy ${e.def.boss ? 'boss' : ''} ${e.hp <= 0 ? 'dead' : ''} ${sel != null && e.hp > 0 ? 'targetable' : ''}" data-ent="${e.id}" onclick="tapEnemy(${i})">
-    <div class="intent">${e.hp > 0 ? intentHTML(e) : ''}</div><div class="art">${e.def.a}</div><div class="nm">${e.def.n}</div>${bar(e)}${stHTML(e.st)}</div>`).join('')}</div>
-  <div class="hint">${sel != null ? '対象の敵をタップ（カードを再タップで取消）' : busy ? '敵のターン…' : ''}</div>
-  <div class="ent player" data-ent="p"><div class="energy">${C.energy}/${C.maxEnergy}</div><div class="art">🧝</div>
-    <div class="pinfo">${bar(p)}${stHTML(p.st)}${pw.length ? `<div class="sts">${pw.map(x => `<span class="st">${x}</span>`).join('')}</div>` : ''}</div></div>
+    <div class="intent">${e.hp > 0 ? intentHTML(e) : ''}</div><div class="art">${mechSVG(e.def.m)}</div><div class="nm">${e.def.n}</div>${bar(e)}${stHTML(e.st)}</div>`).join('')}</div>
+  <div class="hint">${sel != null ? '目標をタップ（カードを再タップで取消）' : busy ? '敵機の行動中…' : ''}</div>
+  <div class="ent player" data-ent="p"><div class="energy">${C.energy}/${C.maxEnergy}</div><div class="art">${mechSVG(PLAYER_MECH)}</div>
+    <div class="pinfo">${bar(p, 1)}${stHTML(p.st)}${pw.length ? `<div class="sts">${pw.map(x => `<span class="st">${x}</span>`).join('')}</div>` : ''}</div></div>
   <div class="hand">${C.hand.map((c, i) => cardHTML(c, { on: `tapCard(${c.uid})`, dim: costOf(c) > C.energy, sel: sel === c.uid, style: i ? `margin-left:-${ov}px` : '' })).join('')}</div>
   <div class="cbar"><button onclick="showPile('draw')">山札 ${C.draw.length}</button><button onclick="showPile('discard')">捨札 ${C.discard.length}</button>
     ${C.exhaust.length ? `<button onclick="showPile('exhaust')">廃棄 ${C.exhaust.length}</button>` : ''}
@@ -548,24 +686,24 @@ function renderCombat() {
 }
 function renderReward() {
   const r = G.reward;
-  return `<div class="screen"><h2>勝利！</h2><div class="rewards">
-    <div class="relbox"><span class="ic">💰</span><span class="t">${r.gold}ゴールドを獲得</span></div>
-    ${r.relic ? `<button onclick="takeRelic()" ${r.relicTaken ? 'disabled' : ''}>${RELICS[r.relic].a} ${RELICS[r.relic].n}：${RELICS[r.relic].d}${r.relicTaken ? '（獲得済）' : ''}</button>` : ''}
+  return `<div class="screen"><h2>敵機撃破！</h2><div class="rewards">
+    <div class="relbox"><span class="ic">💰</span><span class="t">${r.gold}クレジットを獲得</span></div>
+    ${r.relic ? `<button onclick="takeRelic()" ${r.relicTaken ? 'disabled' : ''}>${RELICS[r.relic].a} ${RELICS[r.relic].n}：${RELICS[r.relic].d}${r.relicTaken ? '（搭載済）' : ''}</button>` : ''}
   </div>
   ${r.cardTaken ? '' : `<div class="sub">カードを1枚選んでデッキに追加</div><div class="grid">${r.cards.map((k, i) => cardHTML({ id: k, u: false }, { on: `takeCard(${i})` })).join('')}</div>
   <div class="center"><button onclick="skipCard()">カードを取らない</button></div>`}
-  <div class="center" style="margin-top:auto"><button class="primary" onclick="toMap()">マップへ</button></div></div>`;
+  <div class="center" style="margin-top:auto"><button class="primary" onclick="toMap()">戦域マップへ</button></div></div>`;
 }
 function renderRest() {
-  return `<div class="screen center"><h2>🔥 休憩所</h2><div class="sub">焚き火の前で一息つく。</div>
-  <button class="primary" style="width:80%" onclick="restHeal()">休む（HPを${Math.floor(G.maxHp * 0.3)}回復）</button>
-  <button style="width:80%" onclick="restUpgrade()">鍛える（カード1枚を強化）</button></div>`;
+  return `<div class="screen center"><h2>🔧 補給ポイント</h2><div class="sub">整備班が待機している。</div>
+  <button class="primary" style="width:80%" onclick="restHeal()">修理する（HPを${Math.floor(G.maxHp * 0.3)}回復）</button>
+  <button style="width:80%" onclick="restUpgrade()">改修する（カード1枚を強化）</button></div>`;
 }
 function renderShop() {
   const s = G.shop;
-  return `<div class="screen"><h2>💰 商人</h2><div class="grid">${s.items.map((it, i) => `<div class="item ${it.sold ? 'sold' : ''}">${cardHTML({ id: it.k, u: false }, { on: `buyCard(${i})` })}<div class="price">${it.price}G</div></div>`).join('')}</div>
-  ${s.relic ? `<button onclick="buyRelic()" ${s.relic.sold ? 'disabled' : ''}>${RELICS[s.relic.k].a} ${RELICS[s.relic.k].n}：${RELICS[s.relic.k].d}　<b style="color:#ffcf7a">${s.relic.price}G</b></button>` : ''}
-  <button onclick="buyRemove()" ${s.removeUsed ? 'disabled' : ''}>🗑 カードを1枚削除　<b style="color:#ffcf7a">${s.removePrice}G</b></button>
+  return `<div class="screen"><h2>💰 ジャンク屋</h2><div class="grid">${s.items.map((it, i) => `<div class="item ${it.sold ? 'sold' : ''}">${cardHTML({ id: it.k, u: false }, { on: `buyCard(${i})` })}<div class="price">${it.price}cr</div></div>`).join('')}</div>
+  ${s.relic ? `<button onclick="buyRelic()" ${s.relic.sold ? 'disabled' : ''}>${RELICS[s.relic.k].a} ${RELICS[s.relic.k].n}：${RELICS[s.relic.k].d}　<b style="color:#7fe6ff">${s.relic.price}cr</b></button>` : ''}
+  <button onclick="buyRemove()" ${s.removeUsed ? 'disabled' : ''}>🗑 カードを1枚外す　<b style="color:#7fe6ff">${s.removePrice}cr</b></button>
   <div class="center" style="margin-top:auto"><button class="primary" onclick="toMap()">店を出る</button></div></div>`;
 }
 function renderEvent() {
@@ -573,10 +711,11 @@ function renderEvent() {
   <div class="center">${G.event.opts.map((o, i) => `<button style="width:90%" class="${i ? '' : 'primary'}" onclick="evOpt(${i})">${o.l}</button>`).join('')}</div></div>`;
 }
 function renderEnd() {
-  return `<div class="screen center"><h1>${G.won ? '踏破！' : '力尽きた…'}</h1>
-  <div class="sub">${G.won ? '迷宮の主を打ち倒し、灯火は守られた。' : `${G.floor}階で倒れた。`}</div>
-  <div class="sub">デッキ ${G.deck.length}枚 ／ レリック ${G.relics.map(k => RELICS[k].a).join('')}</div>
-  <button class="primary" onclick="newGame()">もう一度挑む</button></div>`;
+  return `<div class="screen center"><h1>${G.won ? 'MISSION COMPLETE' : 'MISSION FAILED'}</h1>
+  <div class="hero">${mechSVG(PLAYER_MECH)}</div>
+  <div class="sub">${G.won ? '敵エース機カタストロフを撃破した。' : `戦域${G.floor}で撃墜された。`}</div>
+  <div class="sub">デッキ ${G.deck.length}枚 ／ パーツ ${G.relics.map(k => RELICS[k].a).join('')}</div>
+  <button class="primary" onclick="newGame()">再出撃する</button></div>`;
 }
 function renderModal() {
   const m = G.modal;
@@ -588,6 +727,7 @@ function renderModal() {
 }
 
 function newGame() {
+  ac();
   uidc = 0;
   const deck = [];
   for (let i = 0; i < 5; i++) deck.push(mk('strike'));
@@ -596,6 +736,7 @@ function newGame() {
   G = { hp: 72, maxHp: 72, gold: 99, deck, relics: ['heart'], map: genMap(), pos: null, visited: [], floor: 0, screen: 'map', modal: null };
   C = null; busy = false; sel = null;
   render();
+  speak('アークライト、出撃する！', HERO.voice);
 }
 window.addEventListener('resize', () => { if (G && G.screen === 'combat') render(); });
 render();
