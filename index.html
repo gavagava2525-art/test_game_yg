@@ -169,13 +169,18 @@ function voice(key, text, v) {
   if (muted) return;
   if (curVoice) { try { curVoice.pause(); } catch (e) { } curVoice = null; }
   if (!key || voiceMissing[key]) return speak(text, v);
-  try {
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    const a = new Audio(`voices/${key}.mp3`); curVoice = a;
-    let fell = false; const fb = () => { if (fell) return; fell = true; voiceMissing[key] = true; if (curVoice === a) speak(text, v); };
-    a.onerror = fb;
-    const pr = a.play(); if (pr && pr.catch) pr.catch(err => { if (err && err.name !== 'NotAllowedError') fb(); });
-  } catch (e) { speak(text, v); }
+  if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { }
+  const exts = ['mp3', 'wav'];
+  const tryExt = i => {
+    if (i >= exts.length) { voiceMissing[key] = true; if (!muted) speak(text, v); return; }
+    try {
+      const a = new Audio(`voices/${key}.${exts[i]}`); curVoice = a;
+      let failed = false; const fb = () => { if (failed) return; failed = true; if (curVoice === a) tryExt(i + 1); };
+      a.onerror = fb;
+      const pr = a.play(); if (pr && pr.catch) pr.catch(err => { if (err && err.name !== 'NotAllowedError') fb(); });
+    } catch (e) { tryExt(i + 1); }
+  };
+  tryExt(0);
 }
 if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { } }
 
