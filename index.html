@@ -137,7 +137,7 @@ let G = null, C = null, busy = false, sel = null, fxQ = [];
 // ===== sound & voice =====
 let muted = false;
 try { muted = localStorage.getItem('arc_mute') === '1'; } catch (e) { }
-function toggleMute() { muted = !muted; try { localStorage.setItem('arc_mute', muted ? '1' : '0'); } catch (e) { } if (muted && window.speechSynthesis) speechSynthesis.cancel(); render(); }
+function toggleMute() { muted = !muted; try { localStorage.setItem('arc_mute', muted ? '1' : '0'); } catch (e) { } if (muted) { if (window.speechSynthesis) speechSynthesis.cancel(); if (curVoice) { try { curVoice.pause(); } catch (e) { } } } render(); }
 let AC = null;
 function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 function sfx(k) {
@@ -160,6 +160,22 @@ function speak(text, v = {}) {
     u.pitch = v.pitch ?? 1; u.rate = v.rate ?? 1.15; u.volume = 1;
     speechSynthesis.speak(u);
   } catch (e) { }
+}
+// ボイスファイル: voices/<key>.mp3 があればそれを再生、無ければブラウザ読み上げ
+const VOICE_CREDIT = ''; // 例: 'VOICEVOX:玄野武宏 / VOICEVOX:青山龍星'
+const voiceMissing = {};
+let curVoice = null;
+function voice(key, text, v) {
+  if (muted) return;
+  if (curVoice) { try { curVoice.pause(); } catch (e) { } curVoice = null; }
+  if (!key || voiceMissing[key]) return speak(text, v);
+  try {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    const a = new Audio(`voices/${key}.mp3`); curVoice = a;
+    let fell = false; const fb = () => { if (fell) return; fell = true; voiceMissing[key] = true; if (curVoice === a) speak(text, v); };
+    a.onerror = fb;
+    const pr = a.play(); if (pr && pr.catch) pr.catch(err => { if (err && err.name !== 'NotAllowedError') fb(); });
+  } catch (e) { speak(text, v); }
 }
 if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { } }
 
@@ -288,7 +304,7 @@ const ENEMIES = {
   tortoise:{ n: '要塞機トータス', m: { c1: '#555a48', c2: '#2c3024', eye: '#ff6a30', head: 'cluster', wep: 'cannon,shield' }, hp: [88, 92], ai: e => e.turn === 0 ? { b: 15 } : (e.turn % 2 ? { d: 20 } : { d: 6, n: 2, vuln: 1 }) },
   phantom:{ n: 'ステルス機ファントム', m: { c1: '#1e2430', c2: '#3a4458', eye: '#40ffb0', head: 'slit', wing: 1, wep: 'blade' }, hp: [58, 62], ai: e => e.turn % 3 === 0 ? { weak: 2, vuln: 2 } : { d: 5, n: 3 } },
   boss:   { n: 'カタストロフ', boss: 1, m: { c1: '#1a1a24', c2: '#c0283a', eye: '#ff3048', head: 'slit', wing: 1, ant: 1, wep: 'cannon,blade' }, hp: [180, 180],
-            ai: e => [{ d: 9, n: 2 }, { weak: 2, vuln: 2, b: 10 }, { d: 26, sp: 'カタストロフ・バスター', line: '消えろ…カタストロフ・バスター！' }, { str: 3, b: 20 }][e.turn % 4] },
+            ai: e => [{ d: 9, n: 2 }, { weak: 2, vuln: 2, b: 10 }, { d: 26, sp: 'カタストロフ・バスター', line: '消えろ…カタストロフ・バスター！', key: 'rival_sp' }, { str: 3, b: 20 }][e.turn % 4] },
 };
 const EASY = [['grunt', 'grunt'], ['drone', 'drone'], ['borg'], ['ewar', 'grunt'], ['berserk']];
 const HARD = [['borg', 'ewar'], ['berserk', 'drone'], ['grunt', 'grunt', 'drone'], ['borg', 'borg'], ['ewar', 'ewar', 'drone']];
@@ -299,9 +315,9 @@ function mkEnemy(k, i) {
 }
 
 // ===== cut-in =====
-function cutIn(who, title, line, ms = 1600) {
+function cutIn(who, title, line, ms = 1600, key = null) {
   return new Promise(res => {
-    sfx('cut'); speak(line, who.voice);
+    sfx('cut'); voice(key, line, who.voice);
     const d = document.createElement('div'); d.className = 'cutin ' + who.cls;
     d.innerHTML = `<div class="cbg"></div><div class="cband"><div class="speed"></div><div class="portrait">${who.svg}</div>
       <div class="ctext"><div class="cline">${who.name}<br>「${line}」</div><div class="cname">${title}</div></div></div><div class="flash"></div>`;
@@ -353,7 +369,7 @@ function startCombat(kind) {
   G.screen = 'combat'; sel = null;
   if (kind === 'boss') {
     busy = true; render();
-    cutIn(RIVAL, '敵エース出現', '来たか、アークライト…ここがお前の墓標だ。', 2600).then(() => { busy = false; startTurn(); });
+    cutIn(RIVAL, '敵エース出現', '来たか、アークライト…ここがお前の墓標だ。', 2600, 'rival_intro').then(() => { busy = false; startTurn(); });
   } else startTurn();
 }
 function startTurn() {
@@ -384,7 +400,7 @@ async function playCard(uid, ti) {
   C.energy -= cost; C.hand.splice(i, 1); sel = null;
   if (def.sp) {
     busy = true; render();
-    await cutIn(HERO, def.n + (card.u ? '+' : ''), def.sp);
+    await cutIn(HERO, def.n + (card.u ? '+' : ''), def.sp, 1600, card.id);
     busy = false; if (!C) return;
   }
   def.p(card.u, t);
@@ -423,7 +439,7 @@ async function endTurn() {
 }
 async function doIntent(e) {
   const it = e.intent;
-  if (it.sp) await cutIn(RIVAL, it.sp, it.line);
+  if (it.sp) await cutIn(RIVAL, it.sp, it.line, 1600, it.key);
   if (it.b) { e.block += it.b; fx(e.id, `+${it.b}🛡`, 'blk'); }
   if (it.str) { e.st.str += it.str; fx(e.id, `出力+${it.str}`, 'info'); }
   if (it.ritual) { e.st.ritual += it.ritual; e.ritJust = true; fx(e.id, '暴走', 'info'); }
@@ -446,13 +462,13 @@ function win() {
   G.hp = C.p.hp;
   if (has('heart')) G.hp = Math.min(G.maxHp, G.hp + 6);
   const kind = C.kind; C = null;
-  if (kind === 'boss') { G.screen = 'end'; G.won = true; speak('ミッション、コンプリート。帰投する。', HERO.voice); return render(); }
+  if (kind === 'boss') { G.screen = 'end'; G.won = true; voice('win', 'ミッション、コンプリート。帰投する。', HERO.voice); return render(); }
   const elite = kind === 'elite';
   const cards = new Set(); while (cards.size < 3) cards.add(randCard(elite ? 0.45 : 0.22));
   G.reward = { gold: gainGold(elite ? rnd(30, 40) : rnd(12, 20)), cards: [...cards], cardTaken: false, relic: elite ? randRelic() : null, relicTaken: false };
   G.screen = 'reward'; render();
 }
-function lose() { C = null; busy = false; G.hp = 0; G.screen = 'end'; G.won = false; speak('機体が…もたない…！', HERO.voice); render(); }
+function lose() { C = null; busy = false; G.hp = 0; G.screen = 'end'; G.won = false; voice('lose', '機体が…もたない…！', HERO.voice); render(); }
 
 // ===== map =====
 const ROWS = 11, COLS = 7;
@@ -628,7 +644,7 @@ function renderTitle() {
   <div class="sub">パイロット：${HERO.name}　／　機体：アークライト</div>
   <div class="howto">${helpText()}</div>
   <button class="primary" style="font-size:18px;padding:14px 40px" onclick="newGame()">出撃する</button>
-  <div class="sub">🔊 必殺技でカットインと音声が出ます（右上でミュート可）</div></div>`;
+  <div class="sub">🔊 必殺技でカットインと音声が出ます（右上でミュート可）</div>${VOICE_CREDIT ? `<div class="sub">Voice: ${VOICE_CREDIT}</div>` : ''}</div>`;
 }
 function helpText() {
   return `・戦域マップを下から上へ進み、最奥の敵エース機<b>カタストロフ</b>を撃破すれば任務完了。<br>
@@ -736,7 +752,7 @@ function newGame() {
   G = { hp: 72, maxHp: 72, gold: 99, deck, relics: ['heart'], map: genMap(), pos: null, visited: [], floor: 0, screen: 'map', modal: null };
   C = null; busy = false; sel = null;
   render();
-  speak('アークライト、出撃する！', HERO.voice);
+  voice('sortie', 'アークライト、出撃する！', HERO.voice);
 }
 window.addEventListener('resize', () => { if (G && G.screen === 'combat') render(); });
 render();
