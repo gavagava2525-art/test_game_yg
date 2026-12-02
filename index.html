@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>灯火の迷宮</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#14121a;color:#eee;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;user-select:none;-webkit-user-select:none}
+#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;color:#fff;background:#3a3350;border:1px solid #5c5280;border-radius:10px;padding:10px 14px;cursor:pointer}
+button:disabled{opacity:.4}
+button.primary{background:#b5651d;border-color:#e08a3a}
+.top{display:flex;gap:12px;align-items:center;padding:8px 10px;background:#1f1b29;font-size:14px;border-bottom:1px solid #2e2840}
+.top .sp{flex:1}
+.top .rel{font-size:18px;cursor:pointer}
+.top button{padding:4px 10px;font-size:13px}
+.screen{flex:1;display:flex;flex-direction:column;padding:12px;gap:12px}
+h1{margin:30px 0 4px;text-align:center;font-size:34px;letter-spacing:4px;color:#ffcf7a;text-shadow:0 0 18px #b5651d}
+h2{margin:6px 0;text-align:center;font-size:20px}
+.sub{text-align:center;color:#aaa;font-size:13px}
+.howto{background:#1f1b29;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.7;color:#ccc}
+.center{display:flex;flex-direction:column;align-items:center;gap:10px}
+/* map */
+.mapwrap{height:calc(100vh - 110px);height:calc(100dvh - 110px);overflow-y:auto;background:radial-gradient(#221d30,#14121a);border-radius:12px}
+.mapwrap svg{width:100%;display:block}
+.node{cursor:default}
+.node.av{cursor:pointer}
+.node.av circle{stroke:#ffcf7a;stroke-width:3;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{r:17}to{r:21}}
+.legend{font-size:12px;color:#aaa;text-align:center}
+/* combat */
+.combat{flex:1;display:flex;flex-direction:column}
+.enemies{display:flex;justify-content:center;align-items:flex-end;gap:6px;padding:14px 6px 6px;flex:1;flex-wrap:wrap}
+.ent{position:relative;text-align:center}
+.enemy{width:31%;max-width:150px;padding:6px 4px;border-radius:12px;border:2px solid transparent;transition:opacity .4s}
+.enemy.dead{opacity:0;pointer-events:none}
+.enemy.targetable{border-color:#ffcf7a;background:#ffcf7a14;cursor:pointer}
+.art{font-size:52px;line-height:1.1}
+.boss .art{font-size:72px}
+.nm{font-size:12px;color:#ccc;margin:2px 0}
+.intent{min-height:24px;font-size:15px;font-weight:bold}
+.intent .atk{color:#ff7b6b}
+.hpbar{position:relative;height:16px;background:#3a1e22;border-radius:8px;overflow:hidden;margin:3px auto;width:100%}
+.hpbar>div{height:100%;background:linear-gradient(#e0484f,#a52a32);transition:width .3s}
+.hpbar.blk{box-shadow:0 0 0 2px #5aa0ff}
+.hpbar span{position:absolute;inset:0;font-size:11px;line-height:16px;text-shadow:0 0 3px #000}
+.sts{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:18px}
+.st{font-size:11px;background:#2b2638;border-radius:6px;padding:1px 5px}
+.player{display:flex;align-items:center;gap:10px;padding:6px 12px}
+.player .pinfo{flex:1}
+.player .art{font-size:44px}
+.energy{width:52px;height:52px;border-radius:50%;background:radial-gradient(#ffd36b,#b5651d);color:#2a1600;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px #b5651d;flex-shrink:0}
+.hint{text-align:center;font-size:13px;color:#ffcf7a;min-height:18px}
+.hand{display:flex;justify-content:center;padding:10px 8px 6px;min-height:150px;align-items:flex-end}
+.cbar{display:flex;gap:8px;padding:8px 10px 14px}
+.cbar .end{margin-left:auto;background:#b5651d;border-color:#e08a3a;font-weight:bold}
+/* card */
+.card{position:relative;width:86px;height:128px;flex-shrink:0;border-radius:10px;padding:18px 5px 5px;background:#2b2638;border:2px solid #6b6290;font-size:10.5px;line-height:1.35;transition:transform .15s;cursor:pointer;box-shadow:0 3px 8px #0008}
+.card.t-atk{background:linear-gradient(#4a2328,#2b1a1e);border-color:#c0505a}
+.card.t-skl{background:linear-gradient(#1f3350,#18202e);border-color:#4f86c6}
+.card.t-pow{background:linear-gradient(#3c2c55,#211a30);border-color:#a070e0}
+.card.r2{box-shadow:0 0 0 2px #e0b84a,0 3px 8px #0008}
+.card .cost{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#ffd36b,#b5651d);color:#2a1600;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid #000}
+.card .cn{font-weight:bold;font-size:12px;text-align:center}
+.card .cn.up{color:#8fff8f}
+.card .ct{font-size:9px;color:#aaa;text-align:center;margin-bottom:3px}
+.card .cd{text-align:center}
+.card b.up{color:#8fff8f}.card b.dn{color:#ff8f8f}
+.card.dim{filter:grayscale(.7) brightness(.6)}
+.card.sel{transform:translateY(-18px) scale(1.05);border-color:#ffcf7a;z-index:5}
+.hand .card:hover{z-index:4}
+.grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:8px}
+.price{text-align:center;font-size:13px;margin-top:4px;color:#ffcf7a}
+.item{display:flex;flex-direction:column;align-items:center}
+.item.sold{opacity:.25;pointer-events:none}
+.rewards{display:flex;flex-direction:column;gap:8px}
+.rewards button{text-align:left}
+.relbox{display:flex;gap:10px;align-items:center;background:#1f1b29;border-radius:10px;padding:10px}
+.relbox .ic{font-size:30px}
+.relbox .t{font-size:13px}
+/* modal */
+.modal{position:fixed;inset:0;background:#000c;z-index:50;display:flex;flex-direction:column;align-items:center;padding:16px;overflow-y:auto}
+.modal .inner{max-width:600px;width:100%}
+.float{position:fixed;z-index:60;font-weight:900;font-size:22px;pointer-events:none;animation:fl .9s ease-out forwards;text-shadow:0 0 4px #000,0 0 2px #000}
+.float.dmg{color:#ff5050}.float.blk{color:#7fb6ff}.float.heal{color:#7fff9a}.float.info{color:#ffcf7a;font-size:15px}
+@keyframes fl{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-50px);opacity:0}}
+.shake{animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:10px;z-index:70;font-size:14px;animation:fl2 1.2s forwards;pointer-events:none}
+@keyframes fl2{0%,70%{opacity:1}100%{opacity:0}}
+.evtext{background:#1f1b29;border-radius:12px;padding:16px;line-height:1.8;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ===== utils =====
+const $app = document.getElementById('app');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let uidc = 0;
+const mk = (id, u = false) => ({ id, u, uid: ++uidc });
+
+let G = null;      // run state
+let C = null;      // combat state
+let busy = false;  // enemy turn running
+let sel = null;    // selected card uid (waiting for target)
+let fxQ = [];      // queued visual effects
+
+// ===== cards =====
+const TYPE = { atk: 'アタック', skl: 'スキル', pow: 'パワー' };
+// D(n): attack number shown on card, modified by strength/weak
+function D(n) {
+  if (!C) return `${n}`;
+  let v = n + C.p.st.str;
+  if (C.p.st.weak > 0) v = Math.floor(v * 0.75);
+  v = Math.max(0, v);
+  return v === n ? `${v}` : `<b class="${v > n ? 'up' : 'dn'}">${v}</b>`;
+}
+const allE = () => C.enemies.filter(e => e.hp > 0);
+const CARDS = {
+  strike:   { n: '斬撃', t: 'atk', c: 1, r: 0, tg: 1, d: u => `${D(u ? 9 : 6)}ダメージ。`, p: (u, t) => hit(t, u ? 9 : 6) },
+  defend:   { n: '防御', t: 'skl', c: 1, r: 0, d: u => `${u ? 8 : 5}ブロック。`, p: u => gainBlock(u ? 8 : 5) },
+  smash:    { n: '強打', t: 'atk', c: 2, r: 0, tg: 1, d: u => `${D(u ? 10 : 8)}ダメージ。脆弱${u ? 3 : 2}を与える。`, p: (u, t) => { hit(t, u ? 10 : 8); apply(t, 'vuln', u ? 3 : 2); } },
+  cleave:   { n: '薙ぎ払い', t: 'atk', c: 1, r: 1, d: u => `敵全体に${D(u ? 11 : 8)}ダメージ。`, p: u => allE().forEach(e => hit(e, u ? 11 : 8)) },
+  twin:     { n: '二連斬', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 7 : 5)}ダメージを2回。`, p: (u, t) => { hit(t, u ? 7 : 5); hit(t, u ? 7 : 5); } },
+  heavy:    { n: '渾身の一撃', t: 'atk', c: 2, r: 1, tg: 1, d: u => `${D(u ? 19 : 14)}ダメージ。`, p: (u, t) => hit(t, u ? 19 : 14) },
+  shieldbash:{ n: '盾撃', t: 'atk', c: 1, r: 1, tg: 1, d: u => `現在のブロック値${u ? '+5' : ''}のダメージ。`, p: (u, t) => hit(t, C.p.block + (u ? 5 : 0)) },
+  parry:    { n: '受け流し', t: 'skl', c: 1, r: 1, d: u => `${u ? 11 : 8}ブロック。カードを1枚引く。`, p: u => { gainBlock(u ? 11 : 8); draw(1); } },
+  ironwall: { n: '鉄壁', t: 'skl', c: 2, r: 1, d: u => `${u ? 18 : 13}ブロック。`, p: u => gainBlock(u ? 18 : 13) },
+  insight:  { n: '閃き', t: 'skl', c: 1, r: 1, d: u => `カードを${u ? 4 : 3}枚引く。`, p: u => draw(u ? 4 : 3) },
+  venom:    { n: '毒刃', t: 'atk', c: 1, r: 1, tg: 1, d: u => `${D(u ? 6 : 4)}ダメージ。毒${u ? 6 : 4}を与える。`, p: (u, t) => { hit(t, u ? 6 : 4); apply(t, 'poison', u ? 6 : 4); } },
+  reckless: { n: '捨て身', t: 'atk', c: 0, r: 1, tg: 1, d: u => `${D(u ? 12 : 9)}ダメージ。自分に3ダメージ。`, p: (u, t) => { hit(t, u ? 12 : 9); selfDmg(3); } },
+  frenzy:   { n: '乱れ斬り', t: 'atk', c: 1, r: 1, d: u => `ランダムな敵に${D(3)}ダメージを${u ? 5 : 3}回。`, p: u => { for (let i = 0; i < (u ? 5 : 3); i++) { const a = allE(); if (a.length) hit(pick(a), 3); } } },
+  intimidate:{ n: '威圧', t: 'skl', c: 0, r: 1, ex: 1, d: u => `敵全体に脱力${u ? 2 : 1}。廃棄。`, p: u => allE().forEach(e => apply(e, 'weak', u ? 2 : 1)) },
+  expose:   { n: '弱点看破', t: 'skl', c: 0, r: 1, tg: 1, ex: 1, d: u => `脆弱${u ? 3 : 2}を与える。廃棄。`, p: (u, t) => apply(t, 'vuln', u ? 3 : 2) },
+  miasma:   { n: '毒霧', t: 'skl', c: 1, r: 2, d: u => `敵全体に毒${u ? 6 : 4}。`, p: u => allE().forEach(e => apply(e, 'poison', u ? 6 : 4)) },
+  breath:   { n: '息吹', t: 'skl', c: 0, r: 2, ex: 1, d: u => `エネルギー+${u ? 2 : 1}。廃棄。`, p: u => { C.energy += u ? 2 : 1; } },
+  drain:    { n: '吸血斬', t: 'atk', c: 2, r: 2, tg: 1, ex: 1, d: u => `${D(u ? 14 : 10)}ダメージ。与えたダメージ分HP回復。廃棄。`, p: (u, t) => healP(hit(t, u ? 14 : 10)) },
+  whirl:    { n: '旋風', t: 'atk', c: 2, r: 2, d: u => `敵全体に${D(u ? 7 : 5)}ダメージを2回。`, p: u => { allE().forEach(e => hit(e, u ? 7 : 5)); allE().forEach(e => hit(e, u ? 7 : 5)); } },
+  bulwark:  { n: '不動の構え', t: 'skl', c: 1, r: 2, ex: 1, exu: false, d: u => `ブロックを2倍にする。${u ? '' : '廃棄。'}`, p: u => gainBlock(C.p.block) },
+  fury:     { n: '闘気', t: 'pow', c: 1, r: 2, d: u => `筋力+${u ? 3 : 2}。`, p: u => apply(C.p, 'str', u ? 3 : 2) },
+  harden:   { n: '硬化', t: 'pow', c: 1, r: 2, d: u => `毎ターン終了時に${u ? 6 : 4}ブロック。`, p: u => { C.pw.armor += u ? 6 : 4; } },
+  bloodlust:{ n: '血の渇き', t: 'pow', c: 2, cu: 1, r: 2, d: u => `毎ターン、カードを1枚多く引く。`, p: u => { C.pw.extraDraw += 1; } },
+};
+const COMMON = Object.keys(CARDS).filter(k => CARDS[k].r === 1);
+const RARE = Object.keys(CARDS).filter(k => CARDS[k].r === 2);
+const costOf = c => (c.u && CARDS[c.id].cu != null) ? CARDS[c.id].cu : CARDS[c.id].c;
+const exh = c => { const d = CARDS[c.id]; return !!d.ex && !(c.u && d.exu === false); };
+const randCard = rareChance => Math.random() < rareChance ? pick(RARE) : pick(COMMON);
+
+// ===== relics =====
+const RELICS = {
+  heart:   { n: '燃える心臓', a: '❤️‍🔥', d: '戦闘終了時にHPを6回復。' },
+  anchor:  { n: '錨', a: '⚓', d: '各戦闘の1ターン目に10ブロック。' },
+  lantern: { n: '古いランタン', a: '🏮', d: '各戦闘の1ターン目、エネルギー+1。' },
+  whet:    { n: '砥石', a: '🪨', d: '戦闘開始時に筋力+1。' },
+  vial:    { n: '毒の小瓶', a: '🧪', d: '戦闘開始時、敵全体に毒3。' },
+  bag:     { n: '革の鞄', a: '👜', d: '各戦闘の1ターン目、カードを2枚多く引く。' },
+  thorn:   { n: '茨の鎧', a: '🌵', d: '攻撃を受けるたびに攻撃者へ3ダメージ。' },
+  idol:    { n: '黄金の像', a: '🏺', d: '獲得するゴールド+25%。' },
+  feather: { n: '不死鳥の羽', a: '🪶', d: '最大HP+10。' },
+};
+const has = k => G && G.relics.includes(k);
+function gainRelic(k) { G.relics.push(k); if (k === 'feather') { G.maxHp += 10; G.hp += 10; } }
+function randRelic() { const a = Object.keys(RELICS).filter(k => !G.relics.includes(k)); return a.length ? pick(a) : null; }
+function gainGold(g) { g = has('idol') ? Math.floor(g * 1.25) : g; G.gold += g; return g; }
+
+// ===== enemies =====
+// intent fields: d=damage n=hits b=block str=strength ritual weak vuln poison
+const ENEMIES = {
+  slime:  { n: 'スライム', a: '🟢', hp: [12, 16], ai: e => e.turn % 3 === 2 ? { d: 3, weak: 1 } : { d: rnd(5, 7) } },
+  rat:    { n: '大ネズミ', a: '🐀', hp: [10, 13], ai: e => Math.random() < 0.6 ? { d: 3, n: 2 } : { d: 6 } },
+  skel:   { n: '骸骨兵', a: '💀', hp: [22, 26], ai: e => e.turn % 2 ? { b: 6, d: 5 } : { d: 9 } },
+  moth:   { n: '毒蛾', a: '🦋', hp: [14, 18], ai: e => e.turn % 2 === 0 ? { d: 2, poison: 3 } : { d: 6 } },
+  cultist:{ n: '狂信者', a: '🧙', hp: [46, 52], ai: e => e.turn === 0 ? { ritual: 3 } : { d: 6 } },
+  knight: { n: '鎧騎士', a: '🛡️', hp: [72, 76], ai: e => [{ d: 14 }, { b: 12, d: 6 }, { str: 3 }][e.turn % 3] },
+  golem:  { n: '石の巨人', a: '🗿', hp: [88, 92], ai: e => e.turn === 0 ? { b: 15 } : (e.turn % 2 ? { d: 20 } : { d: 6, n: 2, vuln: 1 }) },
+  wraith: { n: '亡霊', a: '👻', hp: [58, 62], ai: e => e.turn % 3 === 0 ? { weak: 2, vuln: 2 } : { d: 5, n: 3 } },
+  boss:   { n: '迷宮の主', a: '🐉', hp: [180, 180], boss: 1, ai: e => [{ d: 9, n: 2 }, { weak: 2, vuln: 2, b: 10 }, { d: 26 }, { str: 3, b: 20 }][e.turn % 4] },
+};
+const EASY = [['slime', 'slime'], ['rat', 'rat'], ['skel'], ['moth', 'slime'], ['cultist']];
+const HARD = [['skel', 'moth'], ['cultist', 'rat'], ['slime', 'slime', 'rat'], ['skel', 'skel'], ['moth', 'moth', 'rat']];
+const ELITES = [['knight'], ['golem'], ['wraith', 'rat']];
+function mkEnemy(k, i) {
+  const d = ENEMIES[k]; const hp = rnd(d.hp[0], d.hp[1]);
+  return { id: 'e' + i, k, def: d, hp, maxHp: hp, block: 0, st: { str: 0, weak: 0, vuln: 0, poison: 0, ritual: 0 }, turn: 0, intent: null };
+}
+
+// ===== combat mechanics =====
+function atkVal(base, src, tgt) {
+  let v = base + (src.st.str || 0);
+  if (src.st.weak > 0) v = Math.floor(v * 0.75);
+  if (tgt.st.vuln > 0) v = Math.floor(v * 1.5);
+  return Math.max(0, v);
+}
+function dealTo(tgt, v) {
+  const b = Math.min(tgt.block, v); tgt.block -= b; v -= b;
+  const lost = Math.min(tgt.hp, v); tgt.hp -= lost;
+  fx(tgt.id, lost > 0 ? `-${lost}` : (b > 0 ? 'ブロック' : '0'), lost > 0 ? 'dmg' : 'blk', true);
+  return lost;
+}
+function hit(t, base) { if (!t || t.hp <= 0) return 0; return dealTo(t, atkVal(base, C.p, t)); }
+function gainBlock(n) { if (n <= 0) return; C.p.block += n; fx('p', `+${n}🛡`, 'blk'); }
+function apply(t, k, n) { if (t.hp <= 0) return; t.st[k] = (t.st[k] || 0) + n; }
+function selfDmg(n) { const l = Math.min(C.p.hp, n); C.p.hp -= l; fx('p', `-${l}`, 'dmg', true); }
+function healP(n) { if (n <= 0) return; const h = Math.min(n, C.p.maxHp - C.p.hp); C.p.hp += h; if (h) fx('p', `+${h}`, 'heal'); }
+function draw(n) {
+  for (let i = 0; i < n; i++) {
+    if (!C.draw.length) { if (!C.discard.length) break; C.draw = shuffle(C.discard); C.discard = []; }
+    if (C.hand.length >= 10) break;
+    C.hand.push(C.draw.pop());
+  }
+}
+function dec(x) { if (x.st.weak > 0) x.st.weak--; if (x.st.vuln > 0) x.st.vuln--; }
+
+function startCombat(kind) {
+  const grp = kind === 'boss' ? ['boss'] : kind === 'elite' ? pick(ELITES) : pick(G.floor <= 4 ? EASY : HARD);
+  C = {
+    kind, turn: 0, energy: 3, maxEnergy: 3, pw: { armor: 0, extraDraw: 0 },
+    p: { id: 'p', hp: G.hp, maxHp: G.maxHp, block: 0, st: { str: 0, weak: 0, vuln: 0, poison: 0 } },
+    enemies: grp.map(mkEnemy),
+    draw: shuffle(G.deck.map(c => ({ ...c }))), hand: [], discard: [], exhaust: [],
+  };
+  if (has('whet')) C.p.st.str += 1;
+  if (has('vial')) C.enemies.forEach(e => e.st.poison += 3);
+  C.enemies.forEach(e => e.intent = e.def.ai(e));
+  G.screen = 'combat'; sel = null;
+  startTurn();
+}
+function startTurn() {
+  C.turn++; C.p.block = 0;
+  if (C.p.st.poison > 0) { const l = Math.min(C.p.hp, C.p.st.poison); C.p.hp -= l; fx('p', `-${l}☠`, 'dmg', true); C.p.st.poison--; if (C.p.hp <= 0) { render(); return lose(); } }
+  if (C.turn === 1 && has('anchor')) gainBlock(10);
+  C.energy = C.maxEnergy + (C.turn === 1 && has('lantern') ? 1 : 0);
+  draw(5 + C.pw.extraDraw + (C.turn === 1 && has('bag') ? 2 : 0));
+  render();
+}
+function tapCard(uid) {
+  if (busy || C.over) return;
+  if (sel === uid) { sel = null; return render(); }
+  playCard(uid, null);
+}
+function tapEnemy(i) { if (busy || C.over || sel == null) return; playCard(sel, i); }
+function playCard(uid, ti) {
+  const i = C.hand.findIndex(c => c.uid === uid); if (i < 0) return;
+  const card = C.hand[i], def = CARDS[card.id], cost = costOf(card);
+  if (cost > C.energy) { sel = null; render(); return toast('エネルギーが足りない'); }
+  let t = null;
+  if (def.tg) {
+    const alive = allE();
+    t = ti != null ? C.enemies[ti] : (alive.length === 1 ? alive[0] : null);
+    if (!t || t.hp <= 0) { sel = uid; return render(); }
+  }
+  C.energy -= cost; C.hand.splice(i, 1); sel = null;
+  def.p(card.u, t);
+  if (def.t !== 'pow') (exh(card) ? C.exhaust : C.discard).push(card);
+  render();
+  if (C.p.hp <= 0) return lose();
+  checkWin();
+}
+function checkWin() { if (C && C.enemies.every(e => e.hp <= 0)) { if (!C.over) { C.over = true; setTimeout(win, 450); } return true; } return false; }
+async function endTurn() {
+  if (busy || !C || C.over) return;
+  busy = true; sel = null;
+  if (C.pw.armor) gainBlock(C.pw.armor);
+  C.discard.push(...C.hand); C.hand = [];
+  dec(C.p);
+  render(); await sleep(350);
+  for (const e of C.enemies) {
+    if (!C || C.over) break;
+    if (e.hp <= 0) continue;
+    e.block = 0;
+    if (e.st.poison > 0) {
+      const l = Math.min(e.hp, e.st.poison); e.hp -= l; e.st.poison--; fx(e.id, `-${l}☠`, 'dmg', true);
+      render(); await sleep(300);
+      if (e.hp <= 0) continue;
+    }
+    await doIntent(e);
+    if (C.p.hp <= 0) { render(); await sleep(500); busy = false; return lose(); }
+    if (e.st.ritual) { if (e.ritJust) e.ritJust = false; else e.st.str += e.st.ritual; }
+    dec(e);
+    render(); await sleep(300);
+  }
+  busy = false;
+  if (!C || checkWin()) return;
+  C.enemies.forEach(e => { if (e.hp > 0) { e.turn++; e.intent = e.def.ai(e); } });
+  startTurn();
+}
+async function doIntent(e) {
+  const it = e.intent;
+  if (it.b) { e.block += it.b; fx(e.id, `+${it.b}🛡`, 'blk'); }
+  if (it.str) { e.st.str += it.str; fx(e.id, `筋力+${it.str}`, 'info'); }
+  if (it.ritual) { e.st.ritual += it.ritual; e.ritJust = true; fx(e.id, '儀式', 'info'); }
+  if (it.d) {
+    for (let k = 0; k < (it.n || 1); k++) {
+      dealTo(C.p, atkVal(it.d, e, C.p));
+      if (has('thorn') && e.hp > 0) dealTo(e, 3);
+      render(); await sleep(220);
+      if (C.p.hp <= 0 || e.hp <= 0) return;
+    }
+  }
+  if (it.weak) C.p.st.weak += it.weak;
+  if (it.vuln) C.p.st.vuln += it.vuln;
+  if (it.poison) C.p.st.poison += it.poison;
+  if (it.weak || it.vuln || it.poison) fx('p', '弱体化', 'info');
+}
+function win() {
+  if (!C || G.screen !== 'combat') return;
+  G.hp = C.p.hp;
+  if (has('heart')) G.hp = Math.min(G.maxHp, G.hp + 6);
+  const kind = C.kind; C = null;
+  if (kind === 'boss') { G.screen = 'end'; G.won = true; return render(); }
+  const elite = kind === 'elite';
+  const cards = new Set(); while (cards.size < 3) cards.add(randCard(elite ? 0.45 : 0.22));
+  G.reward = { gold: gainGold(elite ? rnd(30, 40) : rnd(12, 20)), cards: [...cards], cardTaken: false, relic: elite ? randRelic() : null, relicTaken: false };
+  G.screen = 'reward'; render();
+}
+function lose() { C = null; busy = false; G.hp = 0; G.screen = 'end'; G.won = false; render(); }
+
+// ===== map =====
+const ROWS = 11, COLS = 7;
+const ICON = { battle: '⚔️', elite: '😈', rest: '🔥', shop: '💰', treasure: '🎁', event: '❓', boss: '🐉' };
+function genMap() {
+  const grid = [...Array(ROWS)].map(() => Array(COLS).fill(null));
+  const node = (r, c) => grid[r][c] || (grid[r][c] = { r, c, next: [], type: null });
+  let first = -1;
+  for (let p = 0; p < 6; p++) {
+    let c = rnd(0, COLS - 1);
+    if (p === 1) while (c === first) c = rnd(0, COLS - 1);
+    if (p === 0) first = c;
+    for (let r = 0; r < ROWS - 1; r++) {
+      const n = node(r, c);
+      let nc = Math.min(COLS - 1, Math.max(0, c + rnd(-1, 1)));
+      if (nc === c + 1 && grid[r][c + 1] && grid[r][c + 1].next.includes(c)) nc = c;
+      if (nc === c - 1 && grid[r][c - 1] && grid[r][c - 1].next.includes(c)) nc = c;
+      if (!n.next.includes(nc)) n.next.push(nc);
+      c = nc;
+    }
+    node(ROWS - 1, c);
+  }
+  for (let r = 0; r < ROWS; r++) for (const n of grid[r]) {
+    if (!n) continue;
+    if (r === 0) n.type = 'battle';
+    else if (r === 5) n.type = 'treasure';
+    else if (r === ROWS - 1) n.type = 'rest';
+    else {
+      const x = Math.random();
+      n.type = x < 0.45 ? 'battle' : x < 0.65 ? 'event' : x < 0.79 ? (r >= 3 ? 'elite' : 'battle') : x < 0.9 ? (r >= 4 && r !== ROWS - 2 ? 'rest' : 'event') : 'shop';
+    }
+  }
+  return grid;
+}
+function available() {
+  const g = G.map;
+  if (!G.pos) return g[0].filter(Boolean);
+  if (G.pos.r === ROWS - 1) return ['boss'];
+  return G.pos.next.map(c => g[G.pos.r + 1][c]);
+}
+function goNode(r, c) {
+  const av = available();
+  if (r === 'boss') { if (!av.includes('boss')) return; G.floor = ROWS + 1; return startCombat('boss'); }
+  const n = G.map[r][c]; if (!av.includes(n)) return;
+  G.pos = n; G.visited.push(r + ',' + c); G.floor = r + 1;
+  switch (n.type) {
+    case 'battle': return startCombat('normal');
+    case 'elite': return startCombat('elite');
+    case 'rest': G.screen = 'rest'; return render();
+    case 'shop': return openShop();
+    case 'treasure': { const k = randRelic(); G.event = { t: k ? `宝箱を開けた。\n${RELICS[k].a} ${RELICS[k].n}：${RELICS[k].d}` : `宝箱は空だった…代わりに${gainGold(50)}ゴールド。`, opts: [{ l: '先へ進む', go: toMap }] }; if (k) gainRelic(k); G.screen = 'event'; return render(); }
+    case 'event': return doEvent();
+  }
+}
+function toMap() { G.screen = 'map'; G.modal = null; render(); }
+function doEvent() {
+  const x = Math.random();
+  if (x < 0.3) G.event = { t: '暗がりの奥で何かが動いた…！', opts: [{ l: '戦う', go: () => startCombat('normal') }] };
+  else if (x < 0.5) { const g = gainGold(rnd(40, 70)); G.event = { t: `崩れた壁の中に古い財布を見つけた。\n${g}ゴールドを手に入れた。`, opts: [{ l: '先へ進む', go: toMap }] }; }
+  else if (x < 0.7) { const h = Math.min(G.maxHp - G.hp, Math.floor(G.maxHp * 0.25)); G.hp += h; G.event = { t: `澄んだ泉で体を休めた。\nHPが${h}回復した。`, opts: [{ l: '先へ進む', go: toMap }] }; }
+  else G.event = {
+    t: '血の跡がついた祭壇がある。\n「代償を払う者に力を」と刻まれている。',
+    opts: [
+      { l: '血を捧げる（HP-8、レアカードを得る）', go: () => { G.hp = Math.max(1, G.hp - 8); const k = pick(RARE); G.deck.push(mk(k)); G.event = { t: `力が流れ込んでくる…\n「${CARDS[k].n}」をデッキに加えた。`, opts: [{ l: '先へ進む', go: toMap }] }; render(); } },
+      { l: '立ち去る', go: toMap },
+    ],
+  };
+  G.screen = 'event'; render();
+}
+function evOpt(i) { G.event.opts[i].go(); }
+
+// ===== reward / rest / shop =====
+function takeGoldDone() { }
+function takeCard(i) { const r = G.reward; if (r.cardTaken) return; G.deck.push(mk(r.cards[i])); r.cardTaken = true; render(); }
+function skipCard() { G.reward.cardTaken = true; render(); }
+function takeRelic() { const r = G.reward; if (r.relicTaken || !r.relic) return; gainRelic(r.relic); r.relicTaken = true; render(); }
+function restHeal() { G.hp = Math.min(G.maxHp, G.hp + Math.floor(G.maxHp * 0.3)); toMap(); }
+function restUpgrade() {
+  const cands = G.deck.filter(c => !c.u);
+  if (!cands.length) return toast('強化できるカードがない');
+  G.modal = { title: '強化するカードを選ぶ', cards: cands, pick: c => { c.u = true; toast(`${CARDS[c.id].n}+ に強化した`); toMap(); }, cancel: true };
+  render();
+}
+function openShop() {
+  const items = [];
+  const used = new Set();
+  for (let i = 0; i < 5; i++) {
+    let k; do k = i < 3 ? pick(COMMON) : pick(RARE); while (used.has(k)); used.add(k);
+    items.push({ k, price: i < 3 ? rnd(45, 60) : rnd(75, 95), sold: false });
+  }
+  const rk = randRelic();
+  G.shop = { items, relic: rk ? { k: rk, price: rnd(130, 160), sold: false } : null, removeUsed: false, removePrice: 75 };
+  G.screen = 'shop'; render();
+}
+function buyCard(i) { const it = G.shop.items[i]; if (it.sold) return; if (G.gold < it.price) return toast('ゴールドが足りない'); G.gold -= it.price; it.sold = true; G.deck.push(mk(it.k)); render(); }
+function buyRelic() { const it = G.shop.relic; if (!it || it.sold) return; if (G.gold < it.price) return toast('ゴールドが足りない'); G.gold -= it.price; it.sold = true; gainRelic(it.k); render(); }
+function buyRemove() {
+  const s = G.shop; if (s.removeUsed) return; if (G.gold < s.removePrice) return toast('ゴールドが足りない');
+  G.modal = { title: '削除するカードを選ぶ', cards: G.deck, pick: c => { G.gold -= s.removePrice; s.removeUsed = true; G.deck = G.deck.filter(x => x !== c); G.modal = null; toast(`${CARDS[c.id].n}を削除した`); render(); }, cancel: true };
+  render();
+}
+
+// ===== modal =====
+function showDeck() { G.modal = { title: `デッキ（${G.deck.length}枚）`, cards: G.deck, cancel: true }; render(); }
+function showPile(w) {
+  const src = w === 'draw' ? [...C.draw].sort((a, b) => a.id < b.id ? -1 : 1) : w === 'discard' ? C.discard : C.exhaust;
+  G.modal = { title: (w === 'draw' ? '山札' : w === 'discard' ? '捨札' : '廃棄') + `（${src.length}枚）`, cards: src, cancel: true }; render();
+}
+function showRelics() { G.modal = { title: 'レリック', relics: true, cancel: true }; render(); }
+function showHelp() { G.modal = { title: '遊び方', help: true, cancel: true }; render(); }
+function modalPick(i) { const m = G.modal; if (m && m.pick) m.pick(m.cards[i]); }
+function closeModal() { G.modal = null; render(); }
+
+// ===== effects =====
+function fx(id, text, cls, shake) { fxQ.push({ id, text, cls, shake }); }
+function flushFx() {
+  const q = fxQ; fxQ = [];
+  const count = {};
+  for (const f of q) {
+    const el = document.querySelector(`[data-ent="${f.id}"]`); if (!el) continue;
+    const r = el.getBoundingClientRect(); const k = count[f.id] = (count[f.id] || 0) + 1;
+    const s = document.createElement('div'); s.className = 'float ' + f.cls; s.textContent = f.text;
+    s.style.left = (r.left + r.width / 2 + (k - 1) * 14) + 'px'; s.style.top = (r.top + r.height * 0.3 - (k - 1) * 8) + 'px';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 900);
+    if (f.shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  }
+}
+function toast(t) { const s = document.createElement('div'); s.className = 'toast'; s.textContent = t; document.body.appendChild(s); setTimeout(() => s.remove(), 1200); }
+
+// ===== render =====
+const ST = { str: ['💪', '筋力'], weak: ['🥀', '脱力'], vuln: ['💔', '脆弱'], poison: ['☠️', '毒'], ritual: ['🔮', '儀式'] };
+function stHTML(st) { return `<div class="sts">${Object.keys(ST).filter(k => st[k]).map(k => `<span class="st" title="${ST[k][1]}">${ST[k][0]}${ST[k][1]}${st[k]}</span>`).join('')}</div>`; }
+function bar(x) { return `<div class="hpbar ${x.block ? 'blk' : ''}"><div style="width:${x.hp / x.maxHp * 100}%"></div><span>${x.block ? `🛡${x.block}　` : ''}${x.hp}/${x.maxHp}</span></div>`; }
+function cardHTML(c, o = {}) {
+  const d = CARDS[c.id];
+  return `<div class="card t-${d.t} r${d.r} ${o.dim ? 'dim' : ''} ${o.sel ? 'sel' : ''}" ${o.style ? `style="${o.style}"` : ''} ${o.on ? `onclick="${o.on}"` : ''}>
+    <div class="cost">${costOf(c)}</div><div class="cn ${c.u ? 'up' : ''}">${d.n}${c.u ? '+' : ''}</div><div class="ct">${TYPE[d.t]}</div><div class="cd">${d.d(c.u)}</div></div>`;
+}
+function intentHTML(e) {
+  const it = e.intent; let s = '';
+  if (it.d) s += `<span class="atk">⚔️${atkVal(it.d, e, C.p)}${it.n > 1 ? '×' + it.n : ''}</span> `;
+  if (it.b) s += '🛡️';
+  if (it.str || it.ritual) s += '💪';
+  if (it.weak || it.vuln || it.poison) s += '🌀';
+  return s;
+}
+function topbar() {
+  return `<div class="top"><span>❤️ ${C ? C.p.hp : G.hp}/${G.maxHp}</span><span>💰 ${G.gold}</span><span>🏰 ${G.floor}階</span>
+  <span class="rel" onclick="showRelics()">${G.relics.map(k => RELICS[k].a).join('')}</span><span class="sp"></span>
+  <button onclick="showHelp()">?</button><button onclick="showDeck()">📚 ${G.deck.length}</button></div>`;
+}
+function render() {
+  const s = G ? G.screen : 'title';
+  let h = '';
+  if (s === 'title') h = renderTitle();
+  else if (s === 'map') h = topbar() + renderMap();
+  else if (s === 'combat') h = topbar() + renderCombat();
+  else if (s === 'reward') h = topbar() + renderReward();
+  else if (s === 'rest') h = topbar() + renderRest();
+  else if (s === 'shop') h = topbar() + renderShop();
+  else if (s === 'event') h = topbar() + renderEvent();
+  else if (s === 'end') h = renderEnd();
+  if (G && G.modal) h += renderModal();
+  $app.innerHTML = h;
+  if (s === 'map') scrollMap();
+  flushFx();
+}
+function renderTitle() {
+  return `<div class="screen center"><h1>灯火の迷宮</h1><div class="sub">デッキ構築ローグライク</div>
+  <div class="howto">${helpText()}</div>
+  <button class="primary" style="font-size:18px;padding:14px 40px" onclick="newGame()">冒険を始める</button></div>`;
+}
+function helpText() {
+  return `・マップを下から上へ進み、最上階の<b>迷宮の主</b>を倒せばクリア。<br>
+  ・毎ターン<b>エネルギー3</b>と手札5枚。カードをタップで使用（攻撃は敵をタップで対象選択）。<br>
+  ・敵の頭上の表示が<b>次の行動</b>。⚔️攻撃 🛡️防御 💪強化 🌀弱体化。<br>
+  ・<b>ブロック</b>はそのターンだけダメージを防ぐ。<b>脆弱</b>＝受けるダメージ1.5倍、<b>脱力</b>＝与えるダメージ0.75倍、<b>毒</b>＝ターン開始時にダメージ（毎ターン1減）。<br>
+  ・戦闘に勝つとカードを1枚追加できる。休憩所🔥で回復か強化、商人💰で購入やカード削除。`;
+}
+function renderMap() {
+  const W = 350, H = 60 + ROWS * 64 + 30;
+  const X = c => 32 + c * 47.6, Y = r => 60 + (ROWS - r) * 64;
+  const av = available();
+  let lines = '', nodes = '';
+  for (let r = 0; r < ROWS; r++) for (const n of G.map[r]) {
+    if (!n) continue;
+    const vis = G.visited.includes(r + ',' + n.c);
+    if (r < ROWS - 1) for (const nc of n.next) {
+      const walked = vis && G.visited.includes((r + 1) + ',' + nc);
+      lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${X(nc)}" y2="${Y(r + 1)}" stroke="${walked ? '#ffcf7a' : '#4a4360'}" stroke-width="${walked ? 3 : 2}" stroke-dasharray="${walked ? '' : '4 4'}"/>`;
+    } else lines += `<line x1="${X(n.c)}" y1="${Y(r)}" x2="${W / 2}" y2="40" stroke="#4a4360" stroke-width="2" stroke-dasharray="4 4"/>`;
+    const isAv = av.includes(n);
+    nodes += `<g class="node ${isAv ? 'av' : ''}" ${isAv ? `onclick="goNode(${r},${n.c})"` : ''} data-row="${r}">
+      <circle cx="${X(n.c)}" cy="${Y(r)}" r="18" fill="${vis ? '#5a4a2a' : '#262033'}" stroke="#4a4360" stroke-width="2"/>
+      <text x="${X(n.c)}" y="${Y(r) + 7}" text-anchor="middle" font-size="19" ${vis || isAv || !G.pos || n.r > G.pos.r ? '' : 'opacity=".35"'}>${ICON[n.type]}</text></g>`;
+  }
+  const bAv = av.includes('boss');
+  nodes += `<g class="node ${bAv ? 'av' : ''}" ${bAv ? `onclick="goNode('boss')"` : ''} data-row="boss"><circle cx="${W / 2}" cy="40" r="26" fill="#3a1e22" stroke="#c0505a" stroke-width="3"/><text x="${W / 2}" y="51" text-anchor="middle" font-size="30">🐉</text></g>`;
+  return `<div class="screen" style="padding-bottom:8px"><div class="mapwrap" id="mapwrap"><svg viewBox="0 0 ${W} ${H}">${lines}${nodes}</svg></div>
+  <div class="legend">⚔️戦闘 😈エリート ❓イベント 🔥休憩 💰商人 🎁宝箱 ／ 光っているマスを選ぶ</div></div>`;
+}
+function scrollMap() {
+  const w = document.getElementById('mapwrap'); if (!w) return;
+  const el = w.querySelector('.node.av'); if (!el) return;
+  const r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
+  w.scrollTop += r.top - wr.top - wr.height / 2;
+}
+function renderCombat() {
+  const p = C.p, n = C.hand.length;
+  const width = Math.min(window.innerWidth, 600) - 20;
+  const ov = n > 1 ? Math.max(0, (n * 86 - width) / (n - 1)) : 0;
+  const pw = [];
+  if (C.pw.armor) pw.push(`🪨硬化${C.pw.armor}`);
+  if (C.pw.extraDraw) pw.push(`🩸渇き${C.pw.extraDraw}`);
+  return `<div class="combat">
+  <div class="enemies">${C.enemies.map((e, i) => `<div class="ent enemy ${e.def.boss ? 'boss' : ''} ${e.hp <= 0 ? 'dead' : ''} ${sel != null && e.hp > 0 ? 'targetable' : ''}" data-ent="${e.id}" onclick="tapEnemy(${i})">
+    <div class="intent">${e.hp > 0 ? intentHTML(e) : ''}</div><div class="art">${e.def.a}</div><div class="nm">${e.def.n}</div>${bar(e)}${stHTML(e.st)}</div>`).join('')}</div>
+  <div class="hint">${sel != null ? '対象の敵をタップ（カードを再タップで取消）' : busy ? '敵のターン…' : ''}</div>
+  <div class="ent player" data-ent="p"><div class="energy">${C.energy}/${C.maxEnergy}</div><div class="art">🧝</div>
+    <div class="pinfo">${bar(p)}${stHTML(p.st)}${pw.length ? `<div class="sts">${pw.map(x => `<span class="st">${x}</span>`).join('')}</div>` : ''}</div></div>
+  <div class="hand">${C.hand.map((c, i) => cardHTML(c, { on: `tapCard(${c.uid})`, dim: costOf(c) > C.energy, sel: sel === c.uid, style: i ? `margin-left:-${ov}px` : '' })).join('')}</div>
+  <div class="cbar"><button onclick="showPile('draw')">山札 ${C.draw.length}</button><button onclick="showPile('discard')">捨札 ${C.discard.length}</button>
+    ${C.exhaust.length ? `<button onclick="showPile('exhaust')">廃棄 ${C.exhaust.length}</button>` : ''}
+    <button class="end" onclick="endTurn()" ${busy ? 'disabled' : ''}>ターン終了</button></div></div>`;
+}
+function renderReward() {
+  const r = G.reward;
+  return `<div class="screen"><h2>勝利！</h2><div class="rewards">
+    <div class="relbox"><span class="ic">💰</span><span class="t">${r.gold}ゴールドを獲得</span></div>
+    ${r.relic ? `<button onclick="takeRelic()" ${r.relicTaken ? 'disabled' : ''}>${RELICS[r.relic].a} ${RELICS[r.relic].n}：${RELICS[r.relic].d}${r.relicTaken ? '（獲得済）' : ''}</button>` : ''}
+  </div>
+  ${r.cardTaken ? '' : `<div class="sub">カードを1枚選んでデッキに追加</div><div class="grid">${r.cards.map((k, i) => cardHTML({ id: k, u: false }, { on: `takeCard(${i})` })).join('')}</div>
+  <div class="center"><button onclick="skipCard()">カードを取らない</button></div>`}
+  <div class="center" style="margin-top:auto"><button class="primary" onclick="toMap()">マップへ</button></div></div>`;
+}
+function renderRest() {
+  return `<div class="screen center"><h2>🔥 休憩所</h2><div class="sub">焚き火の前で一息つく。</div>
+  <button class="primary" style="width:80%" onclick="restHeal()">休む（HPを${Math.floor(G.maxHp * 0.3)}回復）</button>
+  <button style="width:80%" onclick="restUpgrade()">鍛える（カード1枚を強化）</button></div>`;
+}
+function renderShop() {
+  const s = G.shop;
+  return `<div class="screen"><h2>💰 商人</h2><div class="grid">${s.items.map((it, i) => `<div class="item ${it.sold ? 'sold' : ''}">${cardHTML({ id: it.k, u: false }, { on: `buyCard(${i})` })}<div class="price">${it.price}G</div></div>`).join('')}</div>
+  ${s.relic ? `<button onclick="buyRelic()" ${s.relic.sold ? 'disabled' : ''}>${RELICS[s.relic.k].a} ${RELICS[s.relic.k].n}：${RELICS[s.relic.k].d}　<b style="color:#ffcf7a">${s.relic.price}G</b></button>` : ''}
+  <button onclick="buyRemove()" ${s.removeUsed ? 'disabled' : ''}>🗑 カードを1枚削除　<b style="color:#ffcf7a">${s.removePrice}G</b></button>
+  <div class="center" style="margin-top:auto"><button class="primary" onclick="toMap()">店を出る</button></div></div>`;
+}
+function renderEvent() {
+  return `<div class="screen"><div class="evtext">${G.event.t.replace(/\n/g, '<br>')}</div>
+  <div class="center">${G.event.opts.map((o, i) => `<button style="width:90%" class="${i ? '' : 'primary'}" onclick="evOpt(${i})">${o.l}</button>`).join('')}</div></div>`;
+}
+function renderEnd() {
+  return `<div class="screen center"><h1>${G.won ? '踏破！' : '力尽きた…'}</h1>
+  <div class="sub">${G.won ? '迷宮の主を打ち倒し、灯火は守られた。' : `${G.floor}階で倒れた。`}</div>
+  <div class="sub">デッキ ${G.deck.length}枚 ／ レリック ${G.relics.map(k => RELICS[k].a).join('')}</div>
+  <button class="primary" onclick="newGame()">もう一度挑む</button></div>`;
+}
+function renderModal() {
+  const m = G.modal;
+  let body = '';
+  if (m.help) body = `<div class="howto">${helpText()}</div>`;
+  else if (m.relics) body = G.relics.map(k => `<div class="relbox" style="margin:6px 0"><span class="ic">${RELICS[k].a}</span><span class="t"><b>${RELICS[k].n}</b><br>${RELICS[k].d}</span></div>`).join('');
+  else body = `<div class="grid">${m.cards.length ? m.cards.map((c, i) => cardHTML(c, m.pick ? { on: `modalPick(${i})` } : {})).join('') : '<div class="sub">なし</div>'}</div>`;
+  return `<div class="modal"><div class="inner"><h2>${m.title}</h2>${body}<div class="center" style="margin:12px 0"><button onclick="closeModal()">閉じる</button></div></div></div>`;
+}
+
+function newGame() {
+  uidc = 0;
+  const deck = [];
+  for (let i = 0; i < 5; i++) deck.push(mk('strike'));
+  for (let i = 0; i < 4; i++) deck.push(mk('defend'));
+  deck.push(mk('smash'));
+  G = { hp: 72, maxHp: 72, gold: 99, deck, relics: ['heart'], map: genMap(), pos: null, visited: [], floor: 0, screen: 'map', modal: null };
+  C = null; busy = false; sel = null;
+  render();
+}
+window.addEventListener('resize', () => { if (G && G.screen === 'combat') render(); });
+render();
+</script>
+</body>
+</html>
